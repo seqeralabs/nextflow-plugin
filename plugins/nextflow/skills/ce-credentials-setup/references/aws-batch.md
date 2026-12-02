@@ -131,33 +131,24 @@ aws ec2 authorize-security-group-ingress \
   --source-group <sg_id>
 ```
 
-## 5. Create Credentials in Seqera
+## 5. Add Credentials in Seqera
 
-### Access Keys
+The user adds credentials in the Seqera Platform web app, never through MCP or chat.
+Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
+provider and the fields to fill in, and have them paste secret values (keys, tokens,
+certificates, service-account JSON, client secrets) straight into that form. Don't
+run commands that print secrets, and don't ask for secret values in the conversation.
+Once they say it's saved, find its ID with `platform_list_credentials`.
 
-```
-platform_create_credentials(
-    workspace_id=<ws_id>,
-    name="aws-<account-alias>",
-    provider="aws",
-    keys={
-        "accessKey": "<aws_access_key_id>",
-        "secretKey": "<aws_secret_access_key>"
-    }
-)
-```
+Tell the user which AWS option to pick in the form:
 
-### IAM Role (Assume Role)
+- **IAM role (recommended)** — the role ARN, e.g. `arn:aws:iam::<account_id>:role/<role_name>`. Platform shows the external ID to add to the role's trust policy.
+- **Access keys** — the access key ID and secret access key, typed by the user into the form.
+
+Then look up the ID:
 
 ```
-platform_create_credentials(
-    workspace_id=<ws_id>,
-    name="aws-<account-alias>-role",
-    provider="aws",
-    keys={
-        "assumeRoleArn": "arn:aws:iam::<account_id>:role/<role_name>"
-    }
-)
+platform_list_credentials(workspace_id=<ws_id>)
 ```
 
 ## 6. Create Compute Environment in Seqera
@@ -228,7 +219,7 @@ aws sts get-caller-identity
 aws batch describe-compute-environments 2>&1
 
 # If using assume role, verify trust policy
-aws sts assume-role --role-arn <arn> --role-session-name test 2>&1
+aws sts assume-role --role-arn <arn> --role-session-name test --query 'AssumedRoleUser.Arn' --output text 2>&1
 ```
 
 ### Forge Failures

@@ -68,6 +68,11 @@ kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
 
 ## 3. Get Bearer Token
 
+The token and certificate in steps 3 and 4 are secrets for the user to handle.
+Give them these commands to run in their own terminal and have them paste the
+output straight into the Platform credentials form (step 6). Don't run them
+yourself or ask for the output in the conversation.
+
 ### Kubernetes >= 1.24 (TokenRequest API)
 
 ```bash
@@ -158,20 +163,20 @@ the user's actual persistent volume claim, and the mount configuration chosen
 for the compute environment. Remove only the temporary test artifacts created
 for this check.
 
-## 6. Create Credentials in Seqera
+## 6. Add Credentials in Seqera
 
-Discover the credential-creation operation with `search_seqera_api` and execute it through `call_seqera_api`. The example below describes intent; use the current returned schema, not these illustrative field names:
+The user adds credentials in the Seqera Platform web app, never through MCP or chat.
+Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
+provider and the fields to fill in, and have them paste secret values (keys, tokens,
+certificates, service-account JSON, client secrets) straight into that form. Don't
+run commands that print secrets, and don't ask for secret values in the conversation.
+Once they say it's saved, find its ID with `platform_list_credentials`.
+
+For Kubernetes, the user picks the Kubernetes provider and enters the service
+account token from step 3 and the CA certificate from step 4. Then look up the ID:
 
 ```
-platform_create_credentials(
-    workspace_id=<ws_id>,
-    name="k8s-<cluster-name>",
-    provider="k8s",
-    keys={
-        "token": "<bearer_token_from_step_3>",
-        "certificate": "<ca_cert_pem_from_step_4>"
-    }
-)
+platform_list_credentials(workspace_id=<ws_id>)
 ```
 
 ## 7. Create Compute Environment in Seqera
