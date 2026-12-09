@@ -133,8 +133,8 @@ aws ec2 authorize-security-group-ingress \
 
 ## 5. Add Credentials in Seqera
 
-The user adds credentials in the Seqera Platform web app, never through MCP or chat.
-Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
+By default the user adds credentials in the Seqera Platform web app (see
+"Creating credentials through MCP" in the skill for connections that offer it). Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
 provider and the fields to fill in, and have them paste secret values (keys, tokens,
 certificates, service-account JSON, client secrets) straight into that form. Don't
 run commands that print secrets, and don't ask for secret values in the conversation.

@@ -4,8 +4,9 @@ description: >
   Set up Nextflow Platform compute environments (Seqera Compute, AWS Batch, Kubernetes)
   and the cloud or cluster credentials they need. Walks through gathering prerequisites
   — regions, work directories, IAM roles, cluster access — having the user add the
-  credentials in the Seqera Platform web app, then calling platform_list_credentials
-  and platform_create_compute_env. Use this skill
+  credentials in the Seqera Platform web app (or creating them through MCP where the
+  connection offers it), then calling platform_list_credentials and
+  platform_create_compute_env. Use this skill
   whenever a user wants to wire Nextflow Platform to any compute backend, troubleshoots
   a failing CE, asks about Seqera Compute as a managed option, or talks about
   "connecting my AWS account", "adding my cluster", or "using my own compute" — even
@@ -52,16 +53,25 @@ Read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) co
 
 ## Adding credentials
 
-The user adds credentials in the Seqera Platform web app, never through MCP or chat.
-Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
+By default the user adds credentials in the Seqera Platform web app. Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
 provider and the fields to fill in, and have them paste secret values (keys, tokens,
 certificates, service-account JSON, client secrets) straight into that form. Don't
 run commands that print secrets, and don't ask for secret values in the conversation.
 Once they say it's saved, find its ID with `platform_list_credentials`.
 
-The MCP server can list, inspect, validate and delete credentials, but it can't
-create or update them. To rotate a key, the user edits the credentials in the same
-Platform page.
+To rotate a key, the user edits the credentials in the same Platform page.
+
+### Creating credentials through MCP
+
+Some MCP connections also offer `platform_create_credentials` and
+`platform_update_credentials`; ChatGPT and Codex connections don't. Check with
+`search_seqera_api`. If they aren't offered, use the web app.
+
+If they are offered, you may create credentials through MCP when the user asks to,
+for example for an AWS IAM role, where the only value is the role ARN. For secret
+values (keys, tokens, certificates, service-account JSON, client secrets), still
+recommend the web app. Use MCP only when the user explicitly wants to and supplies the
+values themselves, and don't repeat them back.
 
 ## Credential Types Quick Reference
 

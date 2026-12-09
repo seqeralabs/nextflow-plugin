@@ -108,6 +108,10 @@ EDITS = [
      "- `nf-pipeline-design` — Standard pipeline organization"),
 ]
 MCP_URL = "https://mcp.seqera.io/mcp"
+# Codex gets the server's OpenAI endpoint, which leaves out tools that take credential
+# secrets (OpenAI plugin review, guideline 4.2); other hosts keep the full endpoint.
+CODEX_MCP_URL = "https://mcp.seqera.io/mcp/openai"
+CODEX_MCP_JSON = ".mcp.openai.json"
 
 # Listing icon shown in plugin browsers and the plugin directory.
 ICON = "./assets/nextflow-uploaded-logo.png"
@@ -356,7 +360,7 @@ def main() -> None:
         "license": LICENSE,
         "keywords": generic.get("keywords", []),
         "skills": "./skills/",
-        "mcpServers": "./.mcp.json",
+        "mcpServers": f"./{CODEX_MCP_JSON}",
         "interface": interface,
         # Review test cases for OpenAI's plugin submission, imported with the ZIP.
         "extensions": {"com.openai": {
@@ -365,6 +369,7 @@ def main() -> None:
     })
 
     write_json(PLUGIN / ".mcp.json", {"mcpServers": {"seqera": {"type": "http", "url": MCP_URL}}})
+    write_json(PLUGIN / CODEX_MCP_JSON, {"mcpServers": {"seqera": {"type": "http", "url": CODEX_MCP_URL}}})
 
     if not (PLUGIN / ICON).is_file():
         sys.exit(f"icon not found: {ICON}")
