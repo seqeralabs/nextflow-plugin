@@ -40,21 +40,21 @@
       "path": "skills/ce-credentials-setup/SKILL.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/SKILL.md",
       "source_sha256": "179ed50da55eb509086eaf9e3228d063bd4d8334c0f8fff38c0f31e0e327e4e9",
-      "bundled_sha256": "f08f46ce58afa13ca971bd974578a388fa6e86851b8263ce2c1db5acb34e27e1",
+      "bundled_sha256": "d6f989c7fc58e5500eea93d7035a67286c1ede334428745be7259e2fe6a26da9",
       "override": true
     },
     {
       "path": "skills/ce-credentials-setup/references/aws-batch.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/references/aws-batch.md",
       "source_sha256": "0b72204b432f9c6a9f8ac476339a0639a300f137c83c362553a20deb426dba8f",
-      "bundled_sha256": "93cf12538472e936f82267f8756a390f5d472c0069f33d851b4d8653b8f617f4",
+      "bundled_sha256": "ccc60bb5867596788783763378c0ccf518a1fb00cd436cad5c52d20b69842012",
       "override": true
     },
     {
       "path": "skills/ce-credentials-setup/references/kubernetes.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/references/kubernetes.md",
       "source_sha256": "1b55a04577e070016fec281df80294ccdc9e738485ce3fd3b82b02502d02af65",
-      "bundled_sha256": "2cf64d58f6ab3df54b20133b005799245e15d79b104396af56c285add173be85",
+      "bundled_sha256": "765dbbf5c7b9c3686421a0bdad42d7d85895f87d1ab229f05db630a54d7bd2a7",
       "override": true
     },
     {

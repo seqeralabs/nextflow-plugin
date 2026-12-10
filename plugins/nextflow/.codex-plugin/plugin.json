@@ -17,7 +17,7 @@
     "pipelines"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.mcp.openai.json",
   "interface": {
     "brandColor": "#0DC09D",
     "brandColorDark": "#0DC09D",

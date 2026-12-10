@@ -3,8 +3,10 @@ name: ce-credentials-setup
 description: >
   Set up Nextflow Platform compute environments (Seqera Compute, AWS Batch, Kubernetes)
   and the cloud or cluster credentials they need. Walks through gathering prerequisites
-  — IAM keys, bearer tokens, certificates, regions, work directories — and then
-  calling platform_create_credentials and platform_create_compute_env. Use this skill
+  — regions, work directories, IAM roles, cluster access — having the user add the
+  credentials in the Seqera Platform web app (or creating them through MCP where the
+  connection offers it), then calling platform_list_credentials and
+  platform_create_compute_env. Use this skill
   whenever a user wants to wire Nextflow Platform to any compute backend, troubleshoots
   a failing CE, asks about Seqera Compute as a managed option, or talks about
   "connecting my AWS account", "adding my cluster", or "using my own compute" — even
@@ -42,16 +44,40 @@ Read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) co
 ## General Workflow
 
 1. **Identify platform** — ask which cloud/cluster (seqera-compute, aws-batch, k8s, etc.)
-2. **Gather credentials** — run commands to get keys, tokens, certificates (skip for Seqera Compute)
-3. **Verify locally** — confirm credentials work before sending to Platform (skip for Seqera Compute)
-4. **Create credentials** — `platform_create_credentials` through discovered MCP operations (skip for Seqera Compute)
+2. **Check access** — confirm the user's cloud or cluster access works, using commands that don't print secrets (skip for Seqera Compute)
+3. **User adds credentials in Platform** — the user enters them in the Seqera Platform web app; see [Adding credentials](#adding-credentials) (skip for Seqera Compute)
+4. **Find the credentials ID** — `platform_list_credentials` through discovered MCP operations (skip for Seqera Compute)
 5. **Create compute environment** — `platform_create_compute_env` through discovered MCP operations
 
 > **Seqera Compute shortcut:** If the user is on Seqera Cloud and wants the simplest option, recommend Seqera Compute. It only needs a name and region — no credentials, no infrastructure setup. Skip directly to step 5. This is the path with the fewest moving parts and the fewest ways to fail.
 
+## Adding credentials
+
+By default the user adds credentials in the Seqera Platform web app. Send them to their workspace's **Credentials** tab (**Add Credentials**), name the
+provider and the fields to fill in, and have them paste secret values (keys, tokens,
+certificates, service-account JSON, client secrets) straight into that form. Don't
+run commands that print secrets, and don't ask for secret values in the conversation.
+Once they say it's saved, find its ID with `platform_list_credentials`.
+
+To rotate a key, the user edits the credentials in the same Platform page.
+
+### Creating credentials through MCP
+
+Some MCP connections also offer `platform_create_credentials` and
+`platform_update_credentials`; ChatGPT and Codex connections don't. Check with
+`search_seqera_api`. If they aren't offered, use the web app.
+
+If they are offered, you may create credentials through MCP when the user asks to,
+for example for an AWS IAM role, where the only value is the role ARN. For secret
+values (keys, tokens, certificates, service-account JSON, client secrets), still
+recommend the web app. Use MCP only when the user explicitly wants to and supplies the
+values themselves, and don't repeat them back.
+
 ## Credential Types Quick Reference
 
-| Provider | Required Values | Verify Command |
+The values below go into the Platform credentials form, entered by the user.
+
+| Provider | Values the user enters in Platform | Verify Command |
 |----------|----------------|----------------|
 | Seqera Compute | None (fully managed) | N/A |
 | AWS | Access Key, Secret Key (or IAM Role ARN) | `aws sts get-caller-identity` |
@@ -97,15 +123,13 @@ kubectl cluster-info
 #    do not blindly pin `master`, the file has been renamed historically.
 kubectl apply -f <manifest_url_from_latest_release>
 
-# 3. Get bearer token (secret name comes from the manifest used in step 2)
-kubectl describe secrets/<token-secret-name> -n <tower-namespace>
-
-# 4. Get API server URL
+# 3. Get API server URL
 kubectl cluster-info | grep "Kubernetes control plane"
-
-# 5. Get SSL certificate
-kubectl config view --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d
 ```
+
+The user then gets the service account's bearer token and the cluster CA certificate
+in their own terminal and pastes them into the Platform credentials form; the
+reference lists the commands for them to run. Don't run those commands yourself.
 
 For full procedure including RBAC, storage setup, and troubleshooting: load `kubernetes.md` via the host's file-reading tool.
 
@@ -137,25 +161,22 @@ For full procedure including IAM policies, Forge vs Manual (use Forge unless you
 
 ## Calling MCP Tools
 
-After gathering values, create credentials then CE. Both go through `call_seqera_api` (the authenticated MCP connection handles credentials — never pass auth headers yourself).
+After the user has added the credentials in Platform, look them up and create the CE. Both go through `call_seqera_api` (the authenticated MCP connection handles authentication — never pass auth headers yourself).
 
-Step 1: Create credentials.
+Step 1: Find the credentials the user added.
 
 ```json
 {
   "service": "platform",
-  "api_name": "platform_create_credentials",
+  "api_name": "platform_list_credentials",
   "parameters": {
-    "workspaceId": 12345,
-    "name": "my-k8s-creds",
-    "provider": "k8s",
-    "keys": {
-      "token": "<bearer_token>",
-      "certificate": "<ca_cert_pem>"
-    }
+    "workspaceId": 12345
   }
 }
 ```
+
+Pick the entry by the name and provider the user gave. If it isn't listed, ask the
+user to check they saved it in the right workspace.
 
 Step 2: Create compute environment, passing the credentials ID from step 1.
 
@@ -186,7 +207,7 @@ Use `search_seqera_api` to confirm exact field names against the live API before
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| Invalid credentials | Wrong token or expired | Re-run token extraction command, check expiry |
+| Invalid credentials | Wrong token or expired | Ask the user to issue a new token and update the credentials in Platform; check with `platform_validate_credentials` |
 | Permission denied | Missing IAM policy or RBAC role | Check required permissions in reference doc |
 | Region mismatch | Credential region ≠ CE region | Ensure consistent regions in both |
 | SSL certificate error | Self-signed, expired, or wrong cert | Re-extract CA cert from kubeconfig or cluster |
