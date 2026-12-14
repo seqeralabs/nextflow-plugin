@@ -1,75 +1,28 @@
 <!-- Adapted for the Nextflow plugin: generic host tools and OAuth MCP. -->
 # snakemake-nextflow-playbook
 
-Practical, incremental flow for migrating Snakemake workflows to Nextflow.
+Command patterns for the migration loop in `SKILL.md`.
 
-## 1) Inventory
+## Inventory
 
-- **Generate the DAG** — run visualization commands to understand workflow structure before reading code:
-  - `snakemake --rulegraph | dot -Tsvg > rulegraph.svg` — rule-level dependency graph (best starting point)
-  - `snakemake --dag | dot -Tsvg > dag.svg` — full job-level DAG (shows per-sample fan-out)
-  - `snakemake --filegraph | dot -Tsvg > filegraph.svg` — file-level dependencies (reveals implicit inputs)
-  - `--rulegraph` and `--dag` also accept `mermaid-js` format: `snakemake --rulegraph mermaid-js`
-- Find entry points: `Snakefile`, `*.smk`, included files
-- Find wrappers/scripts/envs used by rules
-- Find existing tests and fixtures
-- Identify **implicit prerequisites**: files used as inputs but never produced by a rule (indexes, databases, genome dicts) — these need explicit Nextflow processes. The `--filegraph` output makes these visible.
+- Visualize before reading code (`--rulegraph` and `--dag` also accept `mermaid-js`):
+  - `snakemake --rulegraph | dot -Tsvg > rulegraph.svg` — rule dependencies (best starting point)
+  - `snakemake --dag | dot -Tsvg > dag.svg` — job-level DAG, shows per-sample fan-out
+  - `snakemake --filegraph | dot -Tsvg > filegraph.svg` — file dependencies; reveals implicit inputs
+- Find entry points (`Snakefile`, `*.smk`, includes), the wrappers/scripts/envs rules use, and existing tests and fixtures.
+- List **implicit prerequisites**: inputs no rule produces (indexes, databases, genome dicts). Each needs an explicit Nextflow process or param.
 
-## 2) Verify conda/container availability
+## Verify environments before running
 
-Before running anything, confirm packages resolve on the target platform:
+Run `conda search -c bioconda <pkg>` for every tool; check that multi-tool envs (bwa + samtools) solve together; on `osx-arm64` prefer latest stable over old pins; keep BioContainers/mulled fallbacks ready. See `nextflow-conda-troubleshooting.md`.
 
-- `conda search -c bioconda <pkg>` for each tool — verify versions exist
-- On `osx-arm64`: bioconda lags; prefer latest stable over old tutorial pins
-- Multi-tool envs (bwa + samtools): verify all packages coexist in one solve
-- Have container fallbacks ready (BioContainers/mulled images)
+## Baseline and frame
 
-See `nextflow-conda-troubleshooting.md` reference for common errors and fixes.
+Run Snakemake on a small deterministic dataset and record produced files, checksums of key artifacts and summary metrics. Then build the `main.nf` skeleton from the rulegraph, add `nextflow.config` params/resources/profiles, stub key processes so `-preview` compiles, and add processes for implicit prerequisites.
 
-## 3) Baseline run (Snakemake)
+## Per-rule conversion
 
-Run on a small deterministic dataset and capture:
-- Produced files (manifest)
-- Hashes/checksums for key artifacts
-- Summary metrics (rows, sample counts, report stats)
-
-Use this baseline as migration oracle.
-
-## 4) Create Nextflow frame
-
-- Build `main.nf` graph skeleton matching the rulegraph from step 1 — each rule node → process, each edge → channel
-- Add `nextflow.config` params/resources/profile defaults
-- Stub key processes so `nextflow run <pipeline> -preview` compiles early
-- Add explicit processes for any implicit prerequisites found in step 1
-
-## 5) Rule-by-rule conversion
-
-For each Snakemake rule:
-1. Search nf-core modules first
-2. If match exists, install/reuse and patch behavior deltas
-3. Else implement local module with explicit I/O and deterministic script
-4. Convert `script:` blocks — replace `snakemake.input`/`output`/`params` with CLI args
-5. Add/adjust `nf-test` coverage
-
-## 6) Included files and wrappers
-
-- `include: '*.smk'` blocks often map to subworkflows
-- Wrapper commands map to modules (nf-core or local)
-- Keep modules small; compose in workflows
-
-## 7) Verification loop
-
-After each chunk:
-1. Run targeted `nf-test`
-2. Run `nextflow run <pipeline> -preview`
-3. Run `nextflow lint`
-4. Run fixture pipeline and compare against Snakemake baseline
-
-## 8) Equivalence checks
-
-Compare migrated outputs to baseline using:
-- Filename-level parity for required outputs
-- Checksums for deterministic artifacts
-- Metric tolerances for non-deterministic steps
-
-If mismatch: add regression test first, then patch module/workflow.
+1. Search existing modules first; reuse and patch behavior deltas.
+2. Otherwise write a local module with explicit I/O and a deterministic script.
+3. Replace `snakemake.input`/`output`/`params` in `script:` code with CLI args.
+4. Add or adjust `nf-test` coverage, then run the verification loop.

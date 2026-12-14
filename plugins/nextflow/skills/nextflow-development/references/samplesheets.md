@@ -1,17 +1,9 @@
 # Samplesheets
 
-Build or validate a samplesheet for rnaseq, sarek or atacseq from the user's
-read files. Write absolute paths, validate before writing, then show the user
-the first rows for confirmation. Column specs, defaults and allowed values also
-live under `samplesheet.columns` in `references/config/pipelines/<pipeline>.yaml`.
-
-## Contents
-- [Column specs](#column-specs)
-- [Discover files](#discover-files)
-- [Pair R1 and R2](#pair-r1-and-r2)
-- [Infer sample metadata](#infer-sample-metadata)
-- [Pipeline-specific rules](#pipeline-specific-rules)
-- [Validate](#validate)
+Build or validate an rnaseq, sarek or atacseq samplesheet from the user's read
+files. Write absolute paths, validate before writing, then show the user the
+first rows. Column specs, defaults and allowed values are also under
+`samplesheet.columns` in `references/config/pipelines/<pipeline>.yaml`.
 
 ## Column specs
 
@@ -51,12 +43,9 @@ Write only columns that apply to the input type, in the order above.
 
 Search recursively for the input type (extensions in
 [data-type detection](data-type-detection.md#1-inventory-the-directory)),
-follow symlinks, and drop duplicates that resolve to the same real file.
-Confirm the chosen pipeline accepts the input type (only sarek takes BAM/CRAM).
-
-For each BAM/CRAM, look for its index next to it: `<file>.bai` or
-`<stem>.bai` for BAM, `<file>.crai` or `<stem>.crai` for CRAM. Warn about any
-alignment file without an index.
+following symlinks and dropping duplicates of the same real file. Only sarek
+takes BAM/CRAM. Look for each BAM/CRAM index alongside it (`<file>.bai` or
+`<stem>.bai`; `<file>.crai` or `<stem>.crai`) and warn if missing.
 
 ## Pair R1 and R2
 
@@ -106,8 +95,7 @@ only if they say so.
 the name so replicates share one `sample` value. Without a match, number rows of
 the same sample 1, 2, 3 in file order.
 
-Show inferred names, patients, statuses and replicates to the user before
-writing; file names are often ambiguous.
+Show inferred values to the user before writing; file names are often ambiguous.
 
 ## Pipeline-specific rules
 
@@ -117,9 +105,8 @@ writing; file names are often ambiguous.
 
 ## Validate
 
-Use the same rules for a generated sheet and for a user-provided one (read it
-as CSV with a header row). Report errors by row number, counting the header as
-row 1.
+Apply to generated and user-provided sheets (CSV with header). Report errors
+by row number, the header being row 1.
 
 Errors (do not run until fixed):
 

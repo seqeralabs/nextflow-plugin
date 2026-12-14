@@ -1,16 +1,14 @@
 <!-- Adapted for the Nextflow plugin: generic host tools and OAuth MCP. -->
 # Nextflow Platform Run Debug Workflow
 
-Use this workflow when diagnosing a failed Nextflow Platform run.
-
 ## 1. Resolve the workflow
 
 ```text
 platform_list_workflows(workspace_id=<id>, max=1)
 ```
 
-If the user specifies a run name or workflow ID, use that instead. If no
-workspace is known, call `platform_list_user_workspaces` first.
+Use the user's run name or workflow ID if given. If no workspace is known, call
+`platform_list_user_workspaces` first.
 
 ## 2. Get workflow details and progress
 
@@ -28,8 +26,7 @@ and task counts.
 platform_list_workflow_tasks(workflow_id=<id>, workspace_id=<id>, status="FAILED")
 ```
 
-If no explicit status filter is available, list all tasks and filter by
-`status != "SUCCEEDED"`.
+Without a status filter, list all tasks and keep `status != "SUCCEEDED"`.
 
 ## 4. Inspect each failed task
 
@@ -47,6 +44,6 @@ Check `exitStatus`, `stderr`, `stdout`, `process`, `tag`, `cpus`, `memory`,
 platform_get_workflow_log(workflow_id=<id>, workspace_id=<id>)
 ```
 
-Workflow-level logs are especially important for failures before task execution:
-script compilation, config validation, malformed sample sheets, credential
-errors, plugin/download errors, channel errors, and staging failures.
+Essential for failures before task execution: script compilation, config
+validation, malformed sample sheets, credentials, plugin downloads, channel
+errors, and staging.

@@ -1,18 +1,5 @@
 <!-- Adapted for the Nextflow plugin: generic host tools and OAuth MCP. -->
 
-## Using this skill
-
-Use the tools and runtimes available in the user's session. Establish the
-pipeline, input data and execution environment from their request or current
-context. Use user-selected locations for files and results. Consult companion
-skills, bundled references and optional helpers by name when available.
-
-For Seqera operations, read the [MCP connection](../../../launch-workflow/references/seqera-mcp/README.md) connection reference. Any `platform_*` examples
-describe API operations. Discover their exact names and parameter schemas with
-`search_seqera_api`, then invoke `call_seqera_api` using those schemas. The host
-manages OAuth for the connected MCP server.
-
-
 # Convert R Script to Nextflow
 
 Convert R source while preserving statistical behavior. Wrap tested R code when it is one meaningful task; decompose only at independently executable boundaries with explicit inputs and outputs. A shared normalization or model-fitting step must retain the full data context it needs.
@@ -58,9 +45,7 @@ After generating the pipeline:
 3. Run `nextflow lint` to check best practices
 4. Execute representative data and compare scientific outputs against the source baseline; use justified tolerances for numerical results
 
-Run validation with an available Nextflow installation and host execution tools.
-If either is unavailable, report validation as unverified and read
-`install-nextflow` for installation guidance.
+If Nextflow or execution tools are unavailable, report validation as unverified and read `install-nextflow`.
 
 ## Guidelines
 

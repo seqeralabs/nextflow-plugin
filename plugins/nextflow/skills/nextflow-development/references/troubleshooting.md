@@ -1,131 +1,59 @@
 <!-- Adapted for the Nextflow plugin: generic host tools and OAuth MCP. -->
 # Troubleshooting
 
-Quick fixes for common nf-core pipeline issues.
-
-## Contents
-- [Exit Codes](#exit-codes)
-- [HPC/Singularity Issues](#hpcsingularity-issues)
-- [Pipeline Failures](#pipeline-failures)
-- [RNA-seq Specific](#rna-seq-specific)
-- [Sarek Specific](#sarek-specific)
-- [ATAC-seq Specific](#atac-seq-specific)
-- [Resource Management](#resource-management)
-- [Getting Help](#getting-help)
+Quick fixes for common nf-core pipeline issues. Check `.nextflow.log` first.
 
 ## Exit Codes
 
-Common exit codes indicating resource issues (per [nf-core docs](https://nf-co.re/docs/usage/troubleshooting/crash_halfway)):
+Resource-related exit codes ([nf-core docs](https://nf-co.re/docs/usage/troubleshooting/crash_halfway)):
 
 | Code | Cause | Fix |
 |------|-------|-----|
-| 137 | Out of memory | `--max_memory '32.GB'` or `'64.GB'` for WGS |
-| 143 | Out of memory | `--max_memory '32.GB'` or `'64.GB'` for WGS |
+| 137, 143 | Out of memory | `--max_memory '32.GB'` (`'64.GB'` for WGS) |
 | 104, 134, 139, 247 | Out of memory | Increase `--max_memory` |
-| 1 | General error | Check `.nextflow.log` for details |
+| 1 | General error | Check `.nextflow.log` |
 
-Most pipelines auto-retry with 2x then 3x resources before failing.
+Most pipelines auto-retry with 2x then 3x resources before failing. Cap
+resources with `--max_cpus 8 --max_memory '32.GB' --max_time '24.h'`; check
+availability with `nproc`, `free -h`, `df -h`.
 
-## HPC/Singularity Issues
+## HPC/Singularity
 
-### Singularity cache issues
-Choose a writable cache location for the execution environment and configure
-`NXF_SINGULARITY_CACHEDIR` only if needed.
-
-### Using Singularity instead of Docker
-On HPC systems without Docker, use Singularity:
-```bash
-nextflow run nf-core/<pipeline> -profile singularity ...
-```
-
-> **Note**: For basic environment setup (Docker, Nextflow, Java installation), see the inline instructions in Step 1 of SKILL.md.
+Without Docker, use `-profile singularity`. If the cache needs configuring, set
+`NXF_SINGULARITY_CACHEDIR` to a writable location for the execution environment.
+For Docker, Nextflow and Java setup, see [environment-check](environment-check.md).
 
 ## Pipeline Failures
 
-### Container pull failed
-- Check network connectivity
-- Try: `-profile singularity` instead of docker
-- For offline: `nf-core download <pipeline> -r <version>`
+- **Container pull failed:** check network; try `-profile singularity`; offline,
+  use `nf-core download <pipeline> -r <version>`.
+- **"No such file":** samplesheet paths must be accessible to the execution
+  environment; verify with `ls USER_FILE`.
+- **Resume not working:** check the original task cache and work files still
+  exist; review logs and config before choosing resume vs a new run. Remove
+  cached data only with the user's authorization.
 
-### "No such file" errors
-- Use file references accessible to the selected execution environment in the samplesheet
-- Verify files exist: `ls USER_FILE`
+## RNA-seq
 
-### Resume not working
-Verify that the original task cache and work files are still accessible. Review
-the run's logs and configuration before deciding whether to resume or start a
-new run. Remove cached data only with the user's authorization.
+- **STAR index fails:** `--max_memory '64.GB'`, or supply a prebuilt `--star_index`.
+- **Low alignment rate:** check the genome matches the species and FastQC for
+  adapter contamination; try `--aligner hisat2`.
+- **Strandedness detection fails:** set it explicitly, e.g. `--strandedness reverse`
+  (`forward`, `reverse`, `unstranded`).
 
-## RNA-seq Specific
+## Sarek
 
-### STAR index fails
-- Increase memory: `--max_memory '64.GB'`
-- Or supply the user's prebuilt index with `--star_index`.
+- **BQSR fails:** check known sites for the genome; `--skip_bqsr` for non-standard references.
+- **Mutect2 no variants:** verify tumor/normal pairing (`status`: 0=normal, 1=tumor).
+- **WGS out of memory:** `--max_memory '128.GB' --max_cpus 16`.
+- **DeepVariant GPU:** configure the NVIDIA Docker runtime, or use CPU mode (slower).
 
-### Low alignment rate
-- Verify genome matches species
-- Check FastQC for adapter contamination
-- Try different aligner: `--aligner hisat2`
+## ATAC-seq
 
-### Strandedness detection fails
-- Specify explicitly: `--strandedness reverse`
-- Common values: `forward`, `reverse`, `unstranded`
-
-## Sarek Specific
-
-### BQSR fails
-- Check known sites for genome
-- Skip for non-standard references: `--skip_bqsr`
-
-### Mutect2 no variants
-- Verify tumor/normal pairing
-- Check samplesheet `status` column: 0=normal, 1=tumor
-
-### Out of memory for WGS
-```bash
---max_memory '128.GB' --max_cpus 16
-```
-
-### DeepVariant GPU issues
-- Ensure NVIDIA Docker runtime configured
-- Or use CPU mode (slower)
-
-## ATAC-seq Specific
-
-### Low FRiP score
-- Check library complexity in the library-complexity report
-- May indicate over-transposition
-
-### Few peaks called
-- Lower threshold: `--macs_qvalue 0.1`
-- Use broad peaks: `--narrow_peak false`
-
-### High duplicates
-- Normal for low-input samples
-- Pipeline removes by default
-- Consider deeper sequencing
-
-## Resource Management
-
-### Set resource limits
-```bash
---max_cpus 8 --max_memory '32.GB' --max_time '24.h'
-```
-
-### Check available resources
-```bash
-# CPUs
-nproc
-
-# Memory
-free -h
-
-# Disk
-df -h
-```
+- **Low FRiP:** check the library-complexity report; may indicate over-transposition.
+- **Few peaks:** `--macs_qvalue 0.1`, or broad peaks with `--narrow_peak false`.
+- **High duplicates:** normal for low-input samples; removed by default; consider deeper sequencing.
 
 ## Getting Help
 
-1. Check `.nextflow.log` for error details
-2. Search nf-core Slack: https://nf-co.re/join
-3. Open issue on GitHub: https://github.com/nf-core/<pipeline>/issues
+nf-core Slack: https://nf-co.re/join; issues: https://github.com/nf-core/<pipeline>/issues

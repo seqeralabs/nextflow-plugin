@@ -3,7 +3,7 @@
 
 ## Important: nf-test is NOT affected by Nextflow caching
 
-nf-test runs each test in its own isolated nf-test's managed work directory work directory and never uses `-resume`. Nextflow's resume cache (the managed Nextflow resume cache) has zero effect on nf-test results. A failing nf-test is never a "cached result" — treat every failure as real and investigate the actual test output.
+nf-test runs each test fresh in its own managed work directory, never with `-resume`, so a failing nf-test is never a "cached result". Treat every failure as real; see [failure repair](repair-nf-test/README.md).
 
 ## Common Errors and Solutions
 

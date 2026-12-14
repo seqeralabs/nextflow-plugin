@@ -18,75 +18,52 @@ description: >
 ## Using this skill
 
 Use the tools and runtimes available in the user's session. Establish the
-pipeline, input data and execution environment from their request or current
-context. Use user-selected locations for files and results. Consult companion
-skills, bundled references and optional helpers by name when available.
+source material and execution environment from their request or context.
 
-For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) connection reference. Any `platform_*` examples
-describe API operations. Discover their exact names and parameter schemas with
-`search_seqera_api`, then invoke `call_seqera_api` using those schemas. The host
-manages OAuth for the connected MCP server.
-
+For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) reference. `platform_*` examples
+describe API operations: discover exact names and schemas with `search_seqera_api`,
+then invoke `call_seqera_api`. The host manages OAuth for the connected MCP server.
 
 # Audit conversion readiness
 
-A conversion fails slowly when the source material points at data and code that
-is not actually available. The expensive failure mode is discovering this halfway
-through: a pipeline gets written against paths nobody can read, or against a
-helper script that was never in the handover.
-
-This skill is the cheap first pass. It is read-only: inventory, probe, report.
-Write no `.nf` files and edit nothing during the audit. What happens next
-depends on the verdict:
+Conversions fail slowly when the source points at data or code that is not
+available: a pipeline gets written against unreadable paths, or against a helper
+script never in the handover. This is the cheap first pass, and it is read-only:
+inventory, probe, report. Write no `.nf` files, scaffold nothing, and edit no
+source material. Verdicts:
 
 - **BLOCKED** — do not convert; the blockers would make the pipeline guesswork.
-- **READY WITH GAPS** — conversion can start; named items must land before an
-  end-to-end run.
+- **READY WITH GAPS** — conversion can start; named items must land before an end-to-end run.
 - **READY** — nothing blocking; hand off to the conversion skill.
 
-## Step 0 — establish what access you actually have
+## Step 0 — establish what access you have
 
-Every reachability claim you make later depends on this, so settle it first and
-name it in the report.
+Every later reachability claim depends on this; name it in the report.
 
 | Session type | Probe with | Can reach |
 |---|---|---|
-| Local execution (CLI) | the host's local shell tool, the host's local file-reading tool, a directory listing through the host shell | The user's machine and whatever it mounts |
-| Cloud sandbox (web) | the host's sandbox shell tool, if available, the host's sandbox file tool, if available | Only the sandbox VM, cloned repos, and downloads |
+| Local execution (CLI) | Host shell and file-reading tools | The user's machine and its mounts |
+| Cloud sandbox (web) | Sandbox shell/file tools, if available | Only the sandbox VM, cloned repos and downloads |
 | Neither | — | Only what was pasted into the conversation |
 
-Two consequences worth stating out loud:
-
-- Access to a remote execution environment does not imply access to the user's
-  local files, lab storage, or cluster mounts. Verify the actual access available.
-- Cloud URIs (`s3://`, `gs://`, `az://`) may be reachable, but only with
-  credentials. Absence of credentials is not absence of data.
-
-Never report a path as verified unless you ran a probe that returned. When you
-could not probe, the status is `unknown` — that is a useful answer.
+Access to a remote environment does not imply access to the user's local files,
+lab storage or cluster mounts. Cloud URIs (`s3://`, `gs://`, `az://`) may need
+credentials; absent credentials are not absent data.
 
 ## Step 1 — inventory every external reference
 
-Collect references exhaustively before judging any of them. Read
-the bundled reference-patterns guidance, when available, for per-language
-signals covering user-provided locations, cloud references, URLs, working-directory
-changes, configuration loads, and environment-derived references.
-
-Record for each hit: the literal reference, `file:line`, and what it is for
-(input data, reference/index bundle, output location, config, helper code,
-scratch). Provenance matters — the user needs to audit your calls, and the path's
-role decides its fate in the pipeline.
-
-Exclude irrelevant generated task artifacts, dependency environments, vendored
-material, and notebook output cells from the report.
+Collect exhaustively before judging. Read [reference patterns](references/reference-patterns.md)
+for per-language signals. For each hit record the literal reference, `file:line`
+(or notebook cell) and its role (input data, reference/index bundle, output
+location, config, helper code, scratch); the role decides its fate in the
+pipeline, and provenance lets the user check your calls. Leave out irrelevant
+generated task artifacts, dependency environments, vendored material and notebook
+output cells.
 
 ## Step 2 — probe reachability
 
-For each path, use the tools from Step 0 to establish existence, readability, and
-rough size or file count. Batch the probes into one command per surface rather
-than one call per path.
-
-Assign exactly one status per reference:
+Use the Step 0 tools to check existence, readability and rough size or file count,
+batching probes into one command per surface. Assign exactly one status:
 
 | Status | Meaning |
 |---|---|
@@ -96,74 +73,52 @@ Assign exactly one status per reference:
 | `needs-credentials` | Cloud URI with no working credentials in this session |
 | `unknown` | Not probed — say why |
 
-For cloud URIs, check whether the workspace already has a data link covering the
-bucket before asking the user for keys. `search_seqera_api` only returns API
-names — you must then `call_seqera_api` to list them (the authenticated MCP connection handles credentials; do not curl Platform). Typical sequence:
+Never report a path as verified unless a probe returned; `unknown` is a useful answer.
 
-1. `search_seqera_api(query="list data links in the workspace")`
-2. `call_seqera_api(service="platform", api_name=<the list-data-links name from
-   step 1>, parameters={...})` with the workspace id identified by the user or
-   returned by an authenticated workspace lookup
-3. Match each `s3://` / `gs://` / `az://` URI against the returned links
+For cloud URIs, check for an existing workspace data link before asking for keys
+(the authenticated MCP connection handles credentials; do not curl Platform):
 
-Load `seqera-data-links` only if you then need to *create* a link.
-An existing data link is usually the answer to "how will the pipeline read this".
+1. `search_seqera_api(query="list data links in the workspace")` — returns API names only.
+2. `call_seqera_api(service="platform", api_name=<list-data-links name from step 1>, parameters={...})`
+   with the workspace id from the user or an authenticated workspace lookup.
+3. Match each `s3://` / `gs://` / `az://` URI against the returned links.
 
-## Step 3 — audit tool and helper code availability
+An existing data link usually answers "how will the pipeline read this". Load
+`seqera-data-links` only to *create* one.
 
-The second silent blocker: code the source calls but the handover omitted. Every
-`import`, `source()`, `library()`, `script:`, wrapper reference, jar, and bare
-shell command is a dependency claim to resolve against what you were actually
-given.
+## Step 3 — audit tool and helper code
 
-Read `tool-availability.md` for the resolution procedure and the checks that
-matter: bioconda/biocontainers/Wave availability, existing nf-core
-modules (`search_nfcore_module`), pinned versions, and the categories that block
-a conversion outright — license-gated tools, registration-gated downloads,
-GPU-only tools, and tools that need a separate reference bundle.
-
-Resolve unpinned versions into an explicit question rather than a guess. "Which
-`samtools` version was this validated against?" is cheap now and expensive after
-the modules exist.
+Every `import`, `source()`, `library()`, `script:`, wrapper, jar and bare shell
+command is a dependency claim to resolve against what you were given. Read
+[tool availability](references/tool-availability.md) for the procedure:
+container/module availability, pinned versions, and the categories that block
+outright (license-gated, registration-gated downloads, GPU-only, separate
+reference bundles). Turn unpinned versions into explicit questions ("Which
+`samtools` version was this validated against?") rather than guesses.
 
 ## Step 4 — report, blockers first
 
-Read `report-template.md` for the exact shape. In summary:
-
-1. **Verdict** — ready to convert / ready with gaps / blocked, and the surface
-   you audited from.
-2. **Blockers** — the short list that stops work, each with the one thing that
-   would clear it.
-3. **Full inventory table** — every reference, its role, status, and its intended
-   fate in the pipeline (parameter, samplesheet column, container, staged input).
-4. **Consolidated asks** — every question in one numbered list.
-
-Ask once. A drip-feed of one question per turn is the exact time sink this audit
-exists to prevent.
+Follow [the report template](references/report-template.md): verdict and audited
+surface; blockers, each with the one action that clears it; full inventory with
+role, status and intended fate (parameter, samplesheet column, container, staged
+input); and every question in one numbered list. Ask once — a drip-feed of
+questions is the time sink this audit exists to prevent.
 
 ## Step 5 — hand off
 
-With the audit answered, route onward:
-
-- [parameter triage](../nextflow-schema/references/triage-pipeline-parameters/README.md) — turn the surviving paths and
-  constants into a parameter surface and schema
-- `create-container` or `nf-docker-scripts` — tools
-  with no usable image
+- [Parameter triage](../nextflow-schema/references/triage-pipeline-parameters/README.md) — turn surviving paths and constants into a parameter surface and schema
+- `create-container` or `nf-docker-scripts` — tools with no usable image
 - `search-existing-modules` — tools that may already have a module
-- `find-alternative-tools` — tools blocked by license, GPU
-  requirements, or abandonment
+- `find-alternative-tools` — tools blocked by license, GPU requirements or abandonment
 - `seqera-data-links` — cloud data the pipeline must read
-- Then the conversion skill itself: [Python conversion](../build-nextflow-pipeline/references/convert-python-script/README.md), [R conversion](../build-nextflow-pipeline/references/convert-r-script/README.md),
-  [notebook conversion](../build-nextflow-pipeline/references/convert-jupyter-notebook/README.md), `migrate-from-snakemake`, or [registry composition](../build-nextflow-pipeline/references/create-workflow/README.md)
+- The conversion itself: [Python](../build-nextflow-pipeline/references/convert-python-script/README.md), [R](../build-nextflow-pipeline/references/convert-r-script/README.md), [notebook](../build-nextflow-pipeline/references/convert-jupyter-notebook/README.md), `migrate-from-snakemake`, or [registry composition](../build-nextflow-pipeline/references/create-workflow/README.md)
 
 ## Guardrails
 
-- Report what you probed, not what you assume. An unprobed path is `unknown`.
-- Never substitute a plausible-looking reference file, genome build, or container
-  for one you could not find. A wrong reference genome produces a pipeline that
-  runs and is silently incorrect.
-- Never treat a missing file as a reason to drop the step from the conversion —
-  it is a question for the user.
-- Hardcoded paths are findings, not bugs to fix in place. The pipeline's
-  parameter surface is where they get resolved, in [parameter triage](../nextflow-schema/references/triage-pipeline-parameters/README.md).
-- Keep the audit read-only. No edits to the source material, no scaffolding.
+- Report what you probed, not what you assume.
+- Never substitute a plausible-looking reference file, genome build or container
+  for one you could not find; a wrong genome yields a pipeline that runs and is
+  silently incorrect.
+- A missing file is a question for the user, never a reason to drop the step.
+- Hardcoded paths are findings, not bugs to fix in place; they are resolved in
+  the parameter surface during parameter triage.
