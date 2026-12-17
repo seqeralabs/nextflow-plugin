@@ -40,7 +40,7 @@
       "path": "skills/ce-credentials-setup/SKILL.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/SKILL.md",
       "source_sha256": "179ed50da55eb509086eaf9e3228d063bd4d8334c0f8fff38c0f31e0e327e4e9",
-      "bundled_sha256": "79e13169393c754bc44f0fa58bce89a9d3d05b1957c0c7ec9ca22559ee823c01",
+      "bundled_sha256": "9e3127487309b7d31302462fbdc5727669282708a966d5462ac9382f7bd946e8",
       "override": true
     },
     {
