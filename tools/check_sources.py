@@ -13,6 +13,9 @@ PLUGIN = REPO / "plugins" / "nextflow"
 # The plugin directory only accepts these file types from unverified organizations.
 ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
 ALLOWED_NAMES = {"LICENSE", "NOTICE"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+# The plugin directory refuses plugins whose non-image files exceed 500 KiB from unverified organizations.
+MAX_TEXT_BYTES = 500 * 1024
 
 
 def main() -> int:
@@ -47,14 +50,20 @@ def main() -> int:
     if codex.get("version") != plugin["version"]:
         errors.append(f"version mismatch: plugin.json {plugin['version']} vs .codex-plugin {codex.get('version')}")
 
+    text_bytes = 0
     for path in sorted(PLUGIN.rglob("*")):
         if not path.is_file() or path.name == ".DS_Store" or "__pycache__" in path.parts:
             continue
         rel = path.relative_to(PLUGIN).as_posix()
+        if path.suffix.lower() not in IMAGE_SUFFIXES:
+            text_bytes += path.stat().st_size
         if path.suffix.lower() not in ALLOWED_SUFFIXES and path.name not in ALLOWED_NAMES:
             errors.append(f"file type not accepted by the plugin directory: {rel}")
         elif path.read_bytes().startswith(b"#!"):
             errors.append(f"file starts with #!, not accepted by the plugin directory: {rel}")
+
+    if text_bytes > MAX_TEXT_BYTES:
+        errors.append(f"non-image files total {text_bytes} bytes, over the plugin directory's {MAX_TEXT_BYTES}-byte limit")
 
     for skill in sorted((PLUGIN / "skills").iterdir()):
         if skill.is_dir() and not (skill / "SKILL.md").is_file():
@@ -62,7 +71,7 @@ def main() -> int:
 
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
-    print(f"checked {len(sources['files'])} files, {len(errors)} error(s)")
+    print(f"checked {len(sources['files'])} files, {text_bytes}/{MAX_TEXT_BYTES} text bytes, {len(errors)} error(s)")
     return 1 if errors else 0
 
 

@@ -5,63 +5,63 @@
       "path": "skills/audit-conversion-readiness/SKILL.md",
       "source": "portal/backend/src/skills/audit-conversion-readiness/SKILL.md",
       "source_sha256": "c03ff0e0755129fb718f8d7d45dec4b222661c9c5e3af91145deab166907de29",
-      "bundled_sha256": "1951c0aaeeadfcd1a81baa76332ae374679c8bd5cdac26eda43ecbcc562a1362",
+      "bundled_sha256": "acb17f170c3f777f68543f1ac59d81c033cb27a521f19891f11bdf04c44c2d44",
       "override": true
     },
     {
       "path": "skills/audit-conversion-readiness/references/reference-patterns.md",
       "source": "portal/backend/src/skills/audit-conversion-readiness/references/reference-patterns.md",
       "source_sha256": "971a544370fa161400fa5c7f1a156abf2ae7c995f40d42ea4b8593b56de011ec",
-      "bundled_sha256": "a8e41a1ab262564941c6f217719c976d9180717efebca615aefcd9fa57391fa7",
-      "override": false
+      "bundled_sha256": "2b8dcd04bbd8c3b9f049455b588ee0d563b5363f7d7adf656c31acf1980bd007",
+      "override": true
     },
     {
       "path": "skills/audit-conversion-readiness/references/report-template.md",
       "source": "portal/backend/src/skills/audit-conversion-readiness/references/report-template.md",
       "source_sha256": "b92c40dc2d4d18660761f7e38affd2183edcfd9d6245922bfe01f12ea3aefbff",
-      "bundled_sha256": "3656852fd045af27f5fc973b82e65bd8e13fd2f8c4f150b652b2adbfdd63f1ca",
-      "override": false
+      "bundled_sha256": "e7d7a8603d1e377918c9937fcc3c39177b7c48ffd952802787eb3c18b899d89b",
+      "override": true
     },
     {
       "path": "skills/audit-conversion-readiness/references/tool-availability.md",
       "source": "portal/backend/src/skills/audit-conversion-readiness/references/tool-availability.md",
       "source_sha256": "be177bc6723e1612ed788436e0109560c1993345abb3ff1967da6c75c40e577b",
-      "bundled_sha256": "4e7ff003fe93330f1c96315e93567033998e295ef7d2b086ecd9c7802407cedb",
+      "bundled_sha256": "9c5da67318a82bd2e7ab6d0f23b0f5880670d0d0a889f2d506855fd6841fc75c",
       "override": true
     },
     {
       "path": "skills/build-nextflow-pipeline/SKILL.md",
       "source": "portal/backend/src/skills/build-nextflow-pipeline/SKILL.md",
       "source_sha256": "4dcc9dcaa19a74f8b9d05272271b5a55317ca8fd0e3ca11b3eb0edb43fe4dcad",
-      "bundled_sha256": "65d44a56973b99258a081a5fd58f4a3a978cdc11bfa198fd60342b7bec42455a",
+      "bundled_sha256": "a587e9d9b044d1cb1507bf5856e7019d7c7c882f2dee1aecd2aa97c3bca63643",
       "override": true
     },
     {
       "path": "skills/ce-credentials-setup/SKILL.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/SKILL.md",
       "source_sha256": "179ed50da55eb509086eaf9e3228d063bd4d8334c0f8fff38c0f31e0e327e4e9",
-      "bundled_sha256": "f08f46ce58afa13ca971bd974578a388fa6e86851b8263ce2c1db5acb34e27e1",
+      "bundled_sha256": "79e13169393c754bc44f0fa58bce89a9d3d05b1957c0c7ec9ca22559ee823c01",
       "override": true
     },
     {
       "path": "skills/ce-credentials-setup/references/aws-batch.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/references/aws-batch.md",
       "source_sha256": "0b72204b432f9c6a9f8ac476339a0639a300f137c83c362553a20deb426dba8f",
-      "bundled_sha256": "93cf12538472e936f82267f8756a390f5d472c0069f33d851b4d8653b8f617f4",
+      "bundled_sha256": "b79176eba3d23d4a6a7ce5825664565d14819095a01164f9dfd60013c6cf5515",
       "override": true
     },
     {
       "path": "skills/ce-credentials-setup/references/kubernetes.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/references/kubernetes.md",
       "source_sha256": "1b55a04577e070016fec281df80294ccdc9e738485ce3fd3b82b02502d02af65",
-      "bundled_sha256": "2cf64d58f6ab3df54b20133b005799245e15d79b104396af56c285add173be85",
+      "bundled_sha256": "4c768205c5b083224dd99fe7425a8375d752faf37e5d56458e47471484edef3a",
       "override": true
     },
     {
       "path": "skills/ce-credentials-setup/references/seqera-compute.md",
       "source": "portal/backend/src/skills/ce-credentials-setup/references/seqera-compute.md",
       "source_sha256": "b76087e0b06de0984c3f22228846b19dc3561bbba27fd18c1162fe27fab78752",
-      "bundled_sha256": "b1e39e794db10b38beb6079b7d82ee49c2c302f0480b676d06fa9ce0caebd1ac",
+      "bundled_sha256": "2380289996bceb8f393d7a31fcc7316abc876cef2aaee85d8686376d3bd48ec9",
       "override": true
     },
     {
@@ -82,50 +82,50 @@
       "path": "skills/debug-seqera-failed-run/SKILL.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/SKILL.md",
       "source_sha256": "6825762051ab014d6b3fa6a8a4db12e79333a00e9cb0a746659167181c8b93a3",
-      "bundled_sha256": "1dff52c74077afc3b3d18c02dec83e5ccc46102c1b875a569579861f9adaa985",
+      "bundled_sha256": "da1b5ab2a57f08e27e572079b88efe64649bd021e2b27283ec026cad81bcff5c",
       "override": true
     },
     {
       "path": "skills/debug-seqera-failed-run/references/debug-workflow.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/references/debug-workflow.md",
       "source_sha256": "6f4fd73838dc38c73a4b90fcabc26a610b8855b9ac4f1bf416bda3383f2c957d",
-      "bundled_sha256": "ec90a2d403b0a534e88e5c58816689d8982a7d8f4a788e7badb540786b4de361",
+      "bundled_sha256": "f2b190269c9ce139fb18ddf724f26210f14db2de565325bcf8dd9388d49d84ce",
       "override": true
     },
     {
       "path": "skills/debug-seqera-failed-run/references/failure-patterns.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/references/failure-patterns.md",
       "source_sha256": "21242ab67b7a22be9b0d80fd69a8b5bcba04f17e86cdc5873b3fccacf45d0d9c",
-      "bundled_sha256": "9fe079bb76c99812bc399c136affdcfaf5a4f9847b1439ef8c7ed9f9858f0cad",
-      "override": false
+      "bundled_sha256": "693eed3bb1c8e4d63e7c03f06ec697571fb6f52c5efdd640729b9dd476357eea",
+      "override": true
     },
     {
       "path": "skills/debug-seqera-failed-run/references/fingerprints-and-cascades.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/references/fingerprints-and-cascades.md",
       "source_sha256": "2026bbca4ca7728423d07872105bf5b33d507ca10cfd868738c30c3cbb532faa",
-      "bundled_sha256": "429527550262f79ffba196b36f2cda7648c003e9cd64f6d73d09650ddccb5cf2",
-      "override": false
+      "bundled_sha256": "cea7dc0f07151b7d4ba929bb8b93e0c6f71cab6850411054c8c77e296fea8241",
+      "override": true
     },
     {
       "path": "skills/debug-seqera-failed-run/references/fix-confidence.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/references/fix-confidence.md",
       "source_sha256": "d7c713b14e59c06cebdc94ac973ab2212b8d7aabda377e10e96352d110bb7c3a",
-      "bundled_sha256": "dbc49b432fc28ffef884be4faa9d4bb6f14c773c47f625c8a527a413e7ee71b1",
-      "override": false
+      "bundled_sha256": "ca30635a3b18815323d7626cccdc9948aba140cccfafba4bce257ce95fec1d13",
+      "override": true
     },
     {
       "path": "skills/debug-seqera-failed-run/references/recurring-failures-and-fix-handoff.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/references/recurring-failures-and-fix-handoff.md",
       "source_sha256": "d6d0ffa6ac049dcaaff7fa1437a506e96577397eb1282e00f9459f6200c18ad7",
-      "bundled_sha256": "a335c0b26cd8c87bf0e27671290c27f5d616990a9847221bcf197c282a0515e1",
-      "override": false
+      "bundled_sha256": "76a17bb9e1eb9c846cffaa34b6d228332011192c2d0c2d3e6e97275704b34256",
+      "override": true
     },
     {
       "path": "skills/debug-seqera-failed-run/references/resume-and-attempt-history.md",
       "source": "portal/backend/src/skills/debug-seqera-failed-run/references/resume-and-attempt-history.md",
       "source_sha256": "2bc776dd49d5cfd418566c7a33e8317b2e19d7a2755912256802d29fbeb15d62",
-      "bundled_sha256": "89952592504909b25b29829e950ede30b8b72318ebf2f80f020d4e183fdff58d",
-      "override": false
+      "bundled_sha256": "ec5ed7472b1c2178dfec1289a55e2256d820019f49ba0d500d188383d6801ecd",
+      "override": true
     },
     {
       "path": "skills/find-alternative-tools/SKILL.md",
@@ -138,91 +138,91 @@
       "path": "skills/maintain-nf-core-pipeline/SKILL.md",
       "source": "portal/backend/src/skills/maintain-nf-core-pipeline/SKILL.md",
       "source_sha256": "4ab1ec7a1ad95f4e622efe4e7f56eec650e70f6f62ebe087639be82d000c837c",
-      "bundled_sha256": "5a978e829d3963fd3b8902f10127c61a8266c8b1efc2d5b5ab59eb2123699681",
+      "bundled_sha256": "8a31507386c001b724875b79f737bdc7f6294bf0008a6135305d7d5a3a0b5428",
       "override": true
     },
     {
       "path": "skills/maintain-nf-core-pipeline/references/nf-core-conventions.md",
       "source": "portal/backend/src/skills/maintain-nf-core-pipeline/references/nf-core-conventions.md",
       "source_sha256": "fee5073d8241a52fc24e38d60f979b1a8a49e665703d2800f3c1e7e5bd088878",
-      "bundled_sha256": "56172c40cff77b9f6ae6afb2650e794620d5e8e4208c49bcfe9f07ecb4f4baed",
+      "bundled_sha256": "c81c5ed6cfdcaf71cda80eb07d04b05c9625495bae829e5ad52d1636ebdfc529",
       "override": true
     },
     {
       "path": "skills/maintain-nf-core-pipeline/references/template-merges/README.md",
       "source": "portal/backend/src/skills/maintain-nf-core-pipeline/references/template-merges/README.md",
       "source_sha256": "cd226cb30894f9242b0230115445b7e01f514c55551c14835a03581fd1ecff2b",
-      "bundled_sha256": "ab13b25534c79838d127d78572270a43f9e8c473bc70103b52e23a456d18dc8a",
-      "override": false
+      "bundled_sha256": "d3e4b26c4970b986195a2b9ed0880605bdc3f3c32d29dac3ec9d02ced13d5f15",
+      "override": true
     },
     {
       "path": "skills/maintain-nf-core-pipeline/references/template-merges/tools-4_0.md",
       "source": "portal/backend/src/skills/maintain-nf-core-pipeline/references/template-merges/tools-4_0.md",
       "source_sha256": "743295a75fea1c54adc6e93c8b479012a705beb0d74a599c2262b417f0cf415c",
-      "bundled_sha256": "34fe782d400b1d4bed02fc439138aeebb819eaefb4143114e81865b259546d07",
+      "bundled_sha256": "b7eea52e6f35a1511bbd345f1f7b60cc1c3daebdf467057af7232ef6410f4c44",
       "override": true
     },
     {
       "path": "skills/migrate-from-snakemake/SKILL.md",
       "source": "portal/backend/src/skills/migrate-from-snakemake/SKILL.md",
       "source_sha256": "ad385af7b45a52955ba7b7b924efbb63362a98e20998ec51558e1146ab1b4880",
-      "bundled_sha256": "118f2d75d609f3e0020136964cae60508cd5255f8c84c07a8ecf588f817da6e4",
+      "bundled_sha256": "7134bb9143e2357124a24786a847af8d8bdf89a6e8d78c8187a3a203087c524f",
       "override": true
     },
     {
       "path": "skills/migrate-from-snakemake/references/nextflow-conda-troubleshooting.md",
       "source": "portal/backend/src/skills/migrate-from-snakemake/references/nextflow-conda-troubleshooting.md",
       "source_sha256": "21c17c71e82bb6393aaed4757b1f229b03c88f44a7713de9ad0c738a0442e433",
-      "bundled_sha256": "ee962d892a202a056105dbc68267a5a10fc62e61c9d460bfcf36224b51511062",
-      "override": false
+      "bundled_sha256": "a3eee9e61a61d8d688cf8ab286ab2c22da55b6578e7182219e718a9a39c74e1c",
+      "override": true
     },
     {
       "path": "skills/migrate-from-snakemake/references/snakemake-nextflow-playbook.md",
       "source": "portal/backend/src/skills/migrate-from-snakemake/references/snakemake-nextflow-playbook.md",
       "source_sha256": "de986ee318ad4be3422502f696f26f6d6788d145a4c6e246cb46067656788b11",
-      "bundled_sha256": "9271fc3d0cffe03a184749692bf41d5486ddcfc323d401870bc60e442211cb43",
-      "override": false
+      "bundled_sha256": "7962d9bb85301c65f6e35c06355d40adfc56a50274e9db9c2a9e3f6ccf357671",
+      "override": true
     },
     {
       "path": "skills/migrate-from-snakemake/references/snakemake-rules-core.md",
       "source": "portal/backend/src/skills/migrate-from-snakemake/references/snakemake-rules-core.md",
       "source_sha256": "dbf9d07b324db17b8123c59d2ed44083ecfc2247bcb37e18d07b58204c165bfd",
-      "bundled_sha256": "28c749e78e17db095727170a8e23f2566f064d3ce651b149b593508360e257b1",
-      "override": false
+      "bundled_sha256": "14c293f6bf22d20ff28e1d288b5b17652941236e89eac150a60adaf5361f455a",
+      "override": true
     },
     {
       "path": "skills/migrate-from-snakemake/references/snakemake-testing-unit-tests.md",
       "source": "portal/backend/src/skills/migrate-from-snakemake/references/snakemake-testing-unit-tests.md",
       "source_sha256": "9857ea5f89bb7d2376a2eaeead46305a0f1e45cf5a88691c368692fc17a4477a",
-      "bundled_sha256": "bd5acdddd51ad1bc730ad78bd1b61520c94f2ef9de4697d1c36f3473a8fff13e",
-      "override": false
+      "bundled_sha256": "d7a839a5d8cd5beaf268b8bac2504c72ff98ed10bb2b727a84c7e9425fcd5745",
+      "override": true
     },
     {
       "path": "skills/migrate-from-snakemake/references/snakemake-writing-workflows.md",
       "source": "portal/backend/src/skills/migrate-from-snakemake/references/snakemake-writing-workflows.md",
       "source_sha256": "551afd0c162468fc427d38e0bebc2eaacf166780f21779b1a76f9388fe1d5814",
-      "bundled_sha256": "786ebe625b8d619affb75be8f942e5e4c64645a52be5e268d01b00f732484313",
-      "override": false
+      "bundled_sha256": "25e8e1110aaf95eba06d1c26cf294d0f4e043b23bef5a3493e5ed16f89136789",
+      "override": true
     },
     {
       "path": "skills/nextflow-config/SKILL.md",
       "source": "portal/backend/src/skills/nextflow-config/SKILL.md",
       "source_sha256": "1c421137313d594b23128d5bb74768ba8c68617f23f612f9961292a359f4b8dd",
-      "bundled_sha256": "2aff5b7f9ce1eb14e378bb786de522c12b56bafd2c7b04d969bcf98276d0be8f",
+      "bundled_sha256": "b7c40d8b62adb0583d627a9ab7a7b174833df8e94ba9887120395633ca14c674",
       "override": true
     },
     {
       "path": "skills/nextflow-config/references/config-guide.md",
       "source": "portal/backend/src/skills/nextflow-config/references/config-guide.md",
       "source_sha256": "67e5c86a89e4b5ee824982df14e065b90434bf850ef59e7df0d884853ffc5003",
-      "bundled_sha256": "47b87b0bb66fa7e848a2ba298b59010b9cdd2ac25cb04921d85b0594c5ec2bd6",
-      "override": false
+      "bundled_sha256": "f8745967f2e33da22d44bac6a35ac3d71acbe1021811ef4a98e6b7790cfc07cd",
+      "override": true
     },
     {
       "path": "skills/nextflow-config/references/config-options.md",
       "source": "portal/backend/src/skills/nextflow-config/references/config-options.md",
       "source_sha256": "579dec8305ce40d539b1627dee647ed4ffa0520861847ea60c6dca938ccc0d32",
-      "bundled_sha256": "6daf6043a2d29ee597712b1d0ab75ce15362f0212f8c9f2bc58d90f4fc4a4fb3",
+      "bundled_sha256": "69b6923ea37ba6329039393578931e8b6185dcbf79825156de49c5b26f47b942",
       "override": true
     },
     {
@@ -243,7 +243,7 @@
       "path": "skills/nextflow-schema/SKILL.md",
       "source": "portal/backend/src/skills/nextflow-schema/SKILL.md",
       "source_sha256": "52e37b4ae0418b3ed7e8277b184efcc9fe2e67e2a877dd6c5df0b92203c91345",
-      "bundled_sha256": "a86c1312969e75f8b996c2ceef8d5b6b54c5675cbfa998a363a6c740ff56ded8",
+      "bundled_sha256": "f226d6748ab63f23992a565e050a9fe88f3cbd3ad690adc648043dce279c24d0",
       "override": true
     },
     {
@@ -257,15 +257,15 @@
       "path": "skills/nextflow-schema/references/sample-sheet-specification.md",
       "source": "portal/backend/src/skills/nextflow-schema/references/sample-sheet-specification.md",
       "source_sha256": "c9696651c7170e91e32ec4dee4ec70bd25d78a71a78fd1acc9ca9c03e2bc210e",
-      "bundled_sha256": "cd9563eb9749caf1a7ec55496778b3953016cd1fc767d751f0874aae1c690159",
-      "override": false
+      "bundled_sha256": "86ff92967e60df916733a88558f23ec9085408010dc96f2b64c10ebbdfff9fa6",
+      "override": true
     },
     {
       "path": "skills/nextflow-schema/references/schema-specification.md",
       "source": "portal/backend/src/skills/nextflow-schema/references/schema-specification.md",
       "source_sha256": "8561b0ff1eb955bd0b7af0d6a829b47b8dcef79f0bccbb8378de0c4079cbd511",
-      "bundled_sha256": "9ed0082a0d522e50c5e843e63daef987e865bfb67181516ec33d9edfc5c4bc32",
-      "override": false
+      "bundled_sha256": "6dd6cbdf4b3a895968a79baf708d9d9d1b5afe468bca62f8a3bb6f4498fc085a",
+      "override": true
     },
     {
       "path": "skills/nf-data-lineage/SKILL.md",
@@ -278,28 +278,28 @@
       "path": "skills/nf-docker-scripts/SKILL.md",
       "source": "portal/backend/src/skills/nf-docker-scripts/SKILL.md",
       "source_sha256": "867fbfd0d732efc9655df1e025e89a608f049bf2397b057a38fcfd1af266b249",
-      "bundled_sha256": "03cf2260d63b6266813a39074743e369170ad664ab598581c900e564d0c2d1f8",
+      "bundled_sha256": "1cac2f9df7f7281594d85cbecd784c52a8c5f0807e5fa7b1713f2502448a1dd5",
       "override": true
     },
     {
       "path": "skills/nf-docker-scripts/references/script-strategies-deep-dive.md",
       "source": "portal/backend/src/skills/nf-docker-scripts/references/script-strategies-deep-dive.md",
       "source_sha256": "5adc413d42b2f962602f48e6482861cda160071cc3c0368c778ec7ae5f2ced11",
-      "bundled_sha256": "d2c6232dec34c748662d945d575cba2ca7475ae8f090904bb4dc426e313539ba",
-      "override": false
+      "bundled_sha256": "05c517ff7ca22a66215e979014296ec3231af91fff52ef6b6b8f7bf6691b7203",
+      "override": true
     },
     {
       "path": "skills/nf-pipeline-design/SKILL.md",
       "source": "portal/backend/src/skills/nf-pipeline-design/SKILL.md",
       "source_sha256": "580d7f415a3a267fc2bd23da92848281b4cc32974a14c978b3395bdcfa6a4645",
-      "bundled_sha256": "f3c98bd351ce60ef963cb3b0fad2b7be5f8ae9eddb56e6be87c0319598543dee",
+      "bundled_sha256": "3bec6610a2555c8c452cb130d4c651e14c3d6b784c18381113a48832b4bafd23",
       "override": true
     },
     {
       "path": "skills/nf-plugin-development/SKILL.md",
       "source": "portal/backend/src/skills/nf-plugin-development/SKILL.md",
       "source_sha256": "5a328e82652bbe4d0dfc3afdc3877379ce54e1fea7258b6bbf432692a31ee117",
-      "bundled_sha256": "f516302bd674f1642291569c8daf20e3fb10abd4d740716b55c2c0c69b2858f2",
+      "bundled_sha256": "f8184b0fb7263a9b37dc32afa13588bfc7673ab19a54e3b10577127369e99016",
       "override": true
     },
     {
@@ -313,7 +313,7 @@
       "path": "skills/nf-test/SKILL.md",
       "source": "portal/backend/src/skills/nf-test/SKILL.md",
       "source_sha256": "87865ca1eac374c3a0425abae85401a03a477ae0a78db353eb3742c08ff4fc96",
-      "bundled_sha256": "21d2ffd2853a4e3ba8b8a6eebc7a2616f1f04edfb15f3b7701daa6ec83e72d76",
+      "bundled_sha256": "278001ee790c8eb572599903be17f2e12223261ea17c5703bc0fd42d089c885c",
       "override": true
     },
     {
@@ -327,15 +327,15 @@
       "path": "skills/nf-test/references/nft-utils.md",
       "source": "portal/backend/src/skills/nf-test/references/nft-utils.md",
       "source_sha256": "93662cd2642e149c9cc50c51a378589a908d9db46f8d8b4c53cc10a28e800226",
-      "bundled_sha256": "e4f431bca8139869890b81fd06678ea21cb10e2b1e6a4b75e4390276408547a5",
-      "override": false
+      "bundled_sha256": "46f7bce92771ba103e353f2a8b92ada82e6772c3301f1a1ba5da716ae0f32389",
+      "override": true
     },
     {
       "path": "skills/nf-test/references/plugins.md",
       "source": "portal/backend/src/skills/nf-test/references/plugins.md",
       "source_sha256": "4da347f3a099661222bd63c0896d05cbe7010400fe9cdf15e3eca5f00921b9b0",
-      "bundled_sha256": "3cccf992f39209dd3cdbfaf1ddc87f302a1b0c09673ee45112c74fd1a921f7ba",
-      "override": false
+      "bundled_sha256": "9465ac43d9c30fab97b512b678e96a3aa92f6dc0ba70f373b40d6463662f73a9",
+      "override": true
     },
     {
       "path": "skills/nf-test/references/test-data.md",
@@ -348,8 +348,8 @@
       "path": "skills/nf-test/references/troubleshooting.md",
       "source": "portal/backend/src/skills/nf-test/references/troubleshooting.md",
       "source_sha256": "27faf1b5477fb3219868261e26d9e3678735ec28d1d23f2ec2d239aa787570a2",
-      "bundled_sha256": "c8cd658d58a26e1adde8737acfdc214732faf2176396eff0c04c77f2cd55b9c4",
-      "override": false
+      "bundled_sha256": "597887f8e7f757b6a489727280ae8e417af7ec7f9b922604f6e761483190b8d0",
+      "override": true
     },
     {
       "path": "skills/repair-workflow/SKILL.md",
@@ -397,50 +397,50 @@
       "path": "skills/nextflow-development/SKILL.md",
       "source": "bio-research/nextflow-development/SKILL.md",
       "source_sha256": "f30017df5d499427a701ec6cedfc5c9948ca3bd04ee1a2b6a585a29cd93ad0d7",
-      "bundled_sha256": "86c71d6f03cdf670c28fff00a5e45d2912ce94f81019f830efd24a9b8be7139d",
+      "bundled_sha256": "db45e42767c66a040e139a358405a6a599121e9e39d787ee666a1f7054586417",
       "override": true
     },
     {
       "path": "skills/nextflow-development/references/geo-sra-acquisition.md",
       "source": "bio-research/nextflow-development/references/geo-sra-acquisition.md",
       "source_sha256": "85238c3bf2c43d2ca5ad8c4fb4418927ff3443bf8993813925a188a1c287d170",
-      "bundled_sha256": "29c4d2b842da148e0421954723ff60c2adab7e2ffcb71d7a98e71b6415b5843c",
+      "bundled_sha256": "779b8400b5abd8ca5b1017a13aa126473a4c12fd8c09ff1bc806832dc1d37025",
       "override": true
     },
     {
       "path": "skills/nextflow-development/references/installation.md",
       "source": "bio-research/nextflow-development/references/installation.md",
       "source_sha256": "d214ad4508868ed9fd648ec625e633c2b7629df300a4953a4b89fc6010fa7577",
-      "bundled_sha256": "e1445e03b0b6dbbd5d9d2bc7d3f1d57c72741c858bab0a719d941b354005a780",
-      "override": false
+      "bundled_sha256": "4a3539618cd60be8344d6366621165de1d2e4bdb5e63bce4fade799cc6ad8818",
+      "override": true
     },
     {
       "path": "skills/nextflow-development/references/pipelines/atacseq.md",
       "source": "bio-research/nextflow-development/references/pipelines/atacseq.md",
       "source_sha256": "ca6ca22e409e78be3aa6f0e18de9c255fd5e9ac66c59d71ce214fc4a76849a1b",
-      "bundled_sha256": "3034f773e094870f91f169808f987cbed35757dcdc66c37ef478d9848ce0006d",
-      "override": false
+      "bundled_sha256": "f0c5c224f5e8fa2c5c86e630bacc83aaf34c56660fb59d618e661c6ec7cd5b94",
+      "override": true
     },
     {
       "path": "skills/nextflow-development/references/pipelines/rnaseq.md",
       "source": "bio-research/nextflow-development/references/pipelines/rnaseq.md",
       "source_sha256": "c7b0c59b33d52b62d6ca2a476f1f45c849dc83923773f258a0731ba2b7b7c93a",
-      "bundled_sha256": "0f1abbc85acc5ea348d71e72e0a23c4200e41d59fd648374673cb237ddcc1553",
-      "override": false
+      "bundled_sha256": "b4cd0cb00483c9bcdb84f1c3f4f9d4aa1ce150d0c748a0bafc26b4c4fb5709ed",
+      "override": true
     },
     {
       "path": "skills/nextflow-development/references/pipelines/sarek.md",
       "source": "bio-research/nextflow-development/references/pipelines/sarek.md",
       "source_sha256": "67fa5ee65022875b95e6181baa3eec67c572d0564d2aa7bb498d85551458c2fa",
-      "bundled_sha256": "8766e88aa34dff1efb694a30090c79cdef16b7ef065adaae043992a71e6125c4",
-      "override": false
+      "bundled_sha256": "f94259db7993f5bb21594faf901a6dd73c9e67e3a745d8f526d1ddc7c5d0fada",
+      "override": true
     },
     {
       "path": "skills/nextflow-development/references/troubleshooting.md",
       "source": "bio-research/nextflow-development/references/troubleshooting.md",
       "source_sha256": "f49b6b48590170770d8e0eb69ee9894c3de04d779b0031d0515529f2e7c01450",
-      "bundled_sha256": "a6bedfebac3bf0ff25086f09613d667bfc53f78c7e86d76c452b1892455b3293",
-      "override": false
+      "bundled_sha256": "9a0b5102f1a949ec573fe4787e787b5a04279e58dcbc4ad3cf37fa5c9ae12c41",
+      "override": true
     },
     {
       "path": "skills/nextflow-development/references/config/genomes.yaml",
@@ -481,14 +481,14 @@
       "path": "skills/build-nextflow-pipeline/references/convert-python-script/README.md",
       "source": "portal/backend/src/skills/convert-python-script/SKILL.md",
       "source_sha256": "5741caa8d726f8c6ccd036a69beb667f30d5d2836249dfb1ecb99a6db1aad560",
-      "bundled_sha256": "06d5510c5f78e228566e74f30c3d024a92bf03c44f5c48fe07692784aa16dd9d",
+      "bundled_sha256": "ad235e04b045595fa2d138e224198863f851a9424d559c46d2e32eed8c609b5b",
       "override": true
     },
     {
       "path": "skills/build-nextflow-pipeline/references/convert-r-script/README.md",
       "source": "portal/backend/src/skills/convert-r-script/SKILL.md",
       "source_sha256": "523d41b30048a9e77c0ce820ed9654e3909c25715a68c187274a34cf06299c3a",
-      "bundled_sha256": "f0558baf14d93ac3606cd1509056ee6e32ce9b67a121ee4622545fc706944229",
+      "bundled_sha256": "d4e0687d46690c140e37426e38c4c8b4af6eb3a08c30179fcb7efd38e69e7ab3",
       "override": true
     },
     {
@@ -509,7 +509,7 @@
       "path": "skills/build-nextflow-pipeline/references/convert-jupyter-notebook/README.md",
       "source": "portal/backend/src/skills/convert-jupyter-notebook/SKILL.md",
       "source_sha256": "78de1341776d75e61971683185e5b29152a78cb3d0d31a89a236b3793165cff6",
-      "bundled_sha256": "a53cd55a068f5142430a662793d04fcc4073f3e63ee28bfea066e8d74cbd9d31",
+      "bundled_sha256": "e2db33f399ed0c26d44fcb555045c120567954d434f41713a074e35b9547fb7f",
       "override": true
     },
     {
@@ -530,14 +530,14 @@
       "path": "skills/nextflow-schema/references/nf-schema-migration/references/migration-guide.md",
       "source": "portal/backend/src/skills/nf-schema-migration/references/migration-guide.md",
       "source_sha256": "8469c64f02241dfb7097020d331af3c607746c3958b6c32fefe718cd67a07d8a",
-      "bundled_sha256": "80841c0f4500d56cf95090566ed998a86ebd761dbd3dc4c93dc227a67e7d9073",
+      "bundled_sha256": "0adaa5eadbe8e7d75ef3a68c26fea8d5850c9ba9d5a079a424c9bc84b53b29fd",
       "override": true
     },
     {
       "path": "skills/nf-test/references/repair-nf-test/README.md",
       "source": "portal/backend/src/skills/repair-nf-test/SKILL.md",
       "source_sha256": "84260ee9889dd7d236941f04c52a05904d1631617b04a06b2409df64fad6a020",
-      "bundled_sha256": "bc7e29f95646bebddf3cdb518c11ed91fcfdde9afec9b1fb587467b9542251a3",
+      "bundled_sha256": "b8a491deb41ef69d1ea0601fa61fa720040bd46e0053ec585765a3fd4d27f58b",
       "override": true
     },
     {
@@ -572,22 +572,22 @@
     {
       "path": "skills/nextflow-development/references/environment-check.md",
       "source": "tools/curation/overlays/skills/nextflow-development/references/environment-check.md",
-      "source_sha256": "600e987a2fdc9d4a85da0f76f143979e04bbf95d8b6e5176cd6835b254b324a5",
-      "bundled_sha256": "600e987a2fdc9d4a85da0f76f143979e04bbf95d8b6e5176cd6835b254b324a5",
+      "source_sha256": "fd6b3d461c80156369f5d455229435143f7c39daab2ab7998a298482a97e7a88",
+      "bundled_sha256": "fd6b3d461c80156369f5d455229435143f7c39daab2ab7998a298482a97e7a88",
       "override": true
     },
     {
       "path": "skills/nextflow-development/references/reference-genomes.md",
       "source": "tools/curation/overlays/skills/nextflow-development/references/reference-genomes.md",
-      "source_sha256": "5069695fe41cd9378709e5e6c6fa5fe3e554757de4127e70860d42a0d9184a47",
-      "bundled_sha256": "5069695fe41cd9378709e5e6c6fa5fe3e554757de4127e70860d42a0d9184a47",
+      "source_sha256": "3347b37b6dbca6d22cb09ca695b3557eeafb334ce423d271efde71946b578ff7",
+      "bundled_sha256": "3347b37b6dbca6d22cb09ca695b3557eeafb334ce423d271efde71946b578ff7",
       "override": true
     },
     {
       "path": "skills/nextflow-development/references/samplesheets.md",
       "source": "tools/curation/overlays/skills/nextflow-development/references/samplesheets.md",
-      "source_sha256": "240d7185f9eba16c3f2c741a9335dd795fbae3e1bcf622367f3601400400edcf",
-      "bundled_sha256": "240d7185f9eba16c3f2c741a9335dd795fbae3e1bcf622367f3601400400edcf",
+      "source_sha256": "944716495743e2b8315dcf8e910ccfe47c6b5ba6b3ac6461fa4d651ec7831afe",
+      "bundled_sha256": "944716495743e2b8315dcf8e910ccfe47c6b5ba6b3ac6461fa4d651ec7831afe",
       "override": true
     },
     {
@@ -595,6 +595,13 @@
       "source": "tools/curation/overlays/skills/nf-pipeline-design/references/structural-review-checklist.md",
       "source_sha256": "0d1478f486b38998a39a310800b029620e67607fc141af42785de4bb90af84cb",
       "bundled_sha256": "0d1478f486b38998a39a310800b029620e67607fc141af42785de4bb90af84cb",
+      "override": true
+    },
+    {
+      "path": "skills/build-nextflow-pipeline/references/create-workflow/README.md",
+      "source": "tools/curation/overlays/skills/build-nextflow-pipeline/references/create-workflow/README.md",
+      "source_sha256": "bb73bd7220d3a7c7564b707e916ace2040cc4c6185bec22280fc3a057c4d7643",
+      "bundled_sha256": "bb73bd7220d3a7c7564b707e916ace2040cc4c6185bec22280fc3a057c4d7643",
       "override": true
     }
   ],
@@ -874,14 +881,64 @@
       "skills/nf-pipeline-design/scripts"
     ],
     "overlay_files": [
+      "skills/audit-conversion-readiness/SKILL.md",
+      "skills/audit-conversion-readiness/references/reference-patterns.md",
+      "skills/audit-conversion-readiness/references/report-template.md",
+      "skills/audit-conversion-readiness/references/tool-availability.md",
+      "skills/build-nextflow-pipeline/SKILL.md",
+      "skills/build-nextflow-pipeline/references/convert-jupyter-notebook/README.md",
+      "skills/build-nextflow-pipeline/references/convert-python-script/README.md",
+      "skills/build-nextflow-pipeline/references/convert-r-script/README.md",
+      "skills/build-nextflow-pipeline/references/create-workflow/README.md",
+      "skills/ce-credentials-setup/SKILL.md",
+      "skills/ce-credentials-setup/references/aws-batch.md",
+      "skills/ce-credentials-setup/references/kubernetes.md",
+      "skills/ce-credentials-setup/references/seqera-compute.md",
+      "skills/debug-seqera-failed-run/SKILL.md",
+      "skills/debug-seqera-failed-run/references/debug-workflow.md",
+      "skills/debug-seqera-failed-run/references/failure-patterns.md",
+      "skills/debug-seqera-failed-run/references/fingerprints-and-cascades.md",
+      "skills/debug-seqera-failed-run/references/fix-confidence.md",
+      "skills/debug-seqera-failed-run/references/recurring-failures-and-fix-handoff.md",
+      "skills/debug-seqera-failed-run/references/resume-and-attempt-history.md",
+      "skills/maintain-nf-core-pipeline/SKILL.md",
+      "skills/maintain-nf-core-pipeline/references/nf-core-conventions.md",
+      "skills/maintain-nf-core-pipeline/references/template-merges/README.md",
+      "skills/maintain-nf-core-pipeline/references/template-merges/tools-4_0.md",
+      "skills/migrate-from-snakemake/SKILL.md",
+      "skills/migrate-from-snakemake/references/nextflow-conda-troubleshooting.md",
+      "skills/migrate-from-snakemake/references/snakemake-nextflow-playbook.md",
+      "skills/migrate-from-snakemake/references/snakemake-rules-core.md",
+      "skills/migrate-from-snakemake/references/snakemake-testing-unit-tests.md",
+      "skills/migrate-from-snakemake/references/snakemake-writing-workflows.md",
+      "skills/nextflow-config/SKILL.md",
+      "skills/nextflow-config/references/config-guide.md",
+      "skills/nextflow-config/references/config-options.md",
       "skills/nextflow-development/SKILL.md",
       "skills/nextflow-development/references/data-type-detection.md",
       "skills/nextflow-development/references/environment-check.md",
       "skills/nextflow-development/references/geo-sra-acquisition.md",
+      "skills/nextflow-development/references/installation.md",
+      "skills/nextflow-development/references/pipelines/atacseq.md",
+      "skills/nextflow-development/references/pipelines/rnaseq.md",
+      "skills/nextflow-development/references/pipelines/sarek.md",
       "skills/nextflow-development/references/reference-genomes.md",
       "skills/nextflow-development/references/samplesheets.md",
+      "skills/nextflow-development/references/troubleshooting.md",
+      "skills/nextflow-schema/SKILL.md",
+      "skills/nextflow-schema/references/nf-schema-migration/references/migration-guide.md",
+      "skills/nextflow-schema/references/sample-sheet-specification.md",
+      "skills/nextflow-schema/references/schema-specification.md",
+      "skills/nf-docker-scripts/SKILL.md",
+      "skills/nf-docker-scripts/references/script-strategies-deep-dive.md",
       "skills/nf-pipeline-design/SKILL.md",
       "skills/nf-pipeline-design/references/structural-review-checklist.md",
+      "skills/nf-plugin-development/SKILL.md",
+      "skills/nf-test/SKILL.md",
+      "skills/nf-test/references/nft-utils.md",
+      "skills/nf-test/references/plugins.md",
+      "skills/nf-test/references/repair-nf-test/README.md",
+      "skills/nf-test/references/troubleshooting.md",
       "skills/repair-workflow/SKILL.md"
     ]
   }

@@ -1,10 +1,8 @@
 # Environment Check
 
-Run these checks before any pipeline run. Docker, Nextflow and Java are
-critical: the environment is **ready** only when all three pass. Resources and
-network only produce warnings.
-
-Report each check as PASS, WARN or FAIL with the fix, then a one-line verdict.
+Run before any pipeline run. The environment is **ready** only when Docker,
+Nextflow and Java all pass; resources and network only warn. Report each check
+as PASS, WARN or FAIL with the fix, then a one-line verdict.
 
 ## Critical checks
 

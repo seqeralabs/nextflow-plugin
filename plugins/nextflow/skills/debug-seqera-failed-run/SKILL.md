@@ -11,88 +11,68 @@ description: >
 
 ## Using this skill
 
-Use the tools and runtimes available in the user's session. Establish the
-pipeline, input data and execution environment from their request or current
-context. Use user-selected locations for files and results. Consult companion
-skills, bundled references and optional helpers by name when available.
-
-For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) connection reference. Any `platform_*` examples
-describe API operations. Discover their exact names and parameter schemas with
-`search_seqera_api`, then invoke `call_seqera_api` using those schemas. The host
-manages OAuth for the connected MCP server.
-
+Use the tools and runtimes available in the user's session. For Seqera
+operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md)
+reference: `platform_*` examples describe API operations; discover exact names
+and schemas with `search_seqera_api`, then invoke `call_seqera_api`. The host
+manages OAuth.
 
 # Debug Seqera Failed Run
 
-Systematic analysis of Nextflow Platform pipeline failures using MCP tools.
-
-## When to Use
-
-Load this skill when the user wants to:
-- Debug why their last Platform run failed
-- Analyze failed tasks on Nextflow Platform
-- Understand resource, storage, credential, configuration, or input-data issues
-- Get actionable fixes for a workflow error
+Systematic analysis of failed Nextflow Platform runs: why the last run failed,
+failed tasks, resource/storage/credential/config/input-data issues, and
+actionable fixes.
 
 ## Core Approach
 
 1. Resolve the workflow and workspace.
 2. Fetch workflow details/progress before task logs.
 3. Inspect failed tasks and their logs.
-4. Use workflow-level logs for launch-time, staging, credential, or cascade
-   failures.
-5. Extract the failing process and first real error line to form a failure
-   fingerprint, especially when many tasks failed.
-6. If multiple attempts exist for this run/session, compare them before
-   recommending a fix.
-7. Identify the root cause, not just the first visible symptom.
-8. Classify the failure type and provide an actionable fix.
+4. Use workflow-level logs for launch-time, staging, credential, or cascade failures.
+5. Fingerprint the failing process and first real error line, especially when
+   many tasks failed.
+6. If the run/session has multiple attempts, compare them before recommending a fix.
+7. Identify the root cause, not the first visible symptom; classify it and give
+   an actionable fix.
 
 ## Progressive References
 
-- Read `debug-workflow.md` when you need exact Platform MCP calls or
-  a step-by-step investigation checklist.
-- Read `failure-patterns.md` when logs are noisy, multiple tasks
-  failed, or you need to distinguish infrastructure failures from pipeline,
-  configuration, or bioinformatics/input-data errors.
-- Read `resume-and-attempt-history.md` when the run was resumed, the
-  user mentions retrying, or multiple attempts exist for the same session/run.
-- Read `fingerprints-and-cascades.md` when many tasks failed, several
-  errors mention the same path/artifact, or downstream tasks may be cascade
-  symptoms of an upstream failure.
-- Read `recurring-failures-and-fix-handoff.md` when several runs
-  failed, the user asks which failures recur, the pipeline is a customized
-  fork of nf-core, or the user wants a fix proposed as a branch, pull
-  request, or ticket.
-- Read `fix-confidence.md` when logs are incomplete, the category is
-  ambiguous, or the answer needs to distinguish proven fixes from hypotheses.
+- [debug-workflow.md](references/debug-workflow.md): exact Platform calls and
+  investigation checklist.
+- [failure-patterns.md](references/failure-patterns.md): noisy logs, several
+  failed tasks, or telling infrastructure from pipeline, config or input-data errors.
+- [resume-and-attempt-history.md](references/resume-and-attempt-history.md):
+  the run was resumed/retried or several attempts share a session/run.
+- [fingerprints-and-cascades.md](references/fingerprints-and-cascades.md): many
+  failed tasks, errors sharing a path/artifact, or downstream cascade symptoms.
+- [recurring-failures-and-fix-handoff.md](references/recurring-failures-and-fix-handoff.md):
+  several failed runs, recurring failures, a customized nf-core fork, or a fix
+  proposed as a branch, pull request, or ticket.
+- [fix-confidence.md](references/fix-confidence.md): incomplete logs, ambiguous
+  category, or separating proven fixes from hypotheses.
 
 ## Diagnosis Principles
 
 - Prefer explicit log evidence over exit-code guesses.
-- Use category-first triage: launch/config, storage/staging/auth, transient
-  compute, resource exhaustion, container/registry, then bioinformatics/tool.
-- Distinguish infrastructure/resource failures from bioinformatics/tool/input
-  errors.
+- Triage by category: launch/config, storage/staging/auth, transient compute,
+  resource exhaustion, container/registry, then bioinformatics/tool/input.
 - For cascades, report the original missing artifact, permission issue, or
-  launch/config validation failure rather than blaming downstream tasks.
-- Quote short evidence excerpts only; avoid dumping verbose logs back to the
-  user.
+  launch/config validation failure, not the downstream tasks.
+- Quote short evidence excerpts; don't dump verbose logs.
 - State confidence when evidence is incomplete; ask for `.command.err`, task
   stderr/stdout, or workflow logs instead of inventing a fix.
-- Treat successful resumed-attempt deltas as strong clues, but do not overclaim
-  causality unless the changed field directly matches the failed log evidence.
+- Treat successful resumed-attempt deltas as strong clues, but claim causality
+  only when the changed field matches the failed log evidence.
 
 ## Response Format
 
-1. **Run summary** — pipeline name, run name, status, duration, tasks succeeded/failed
-2. **Root cause** — the specific error with context and failure classification
-3. **Failed tasks** — which process(es) failed, with exit codes and process tags
-4. **Evidence** — relevant log excerpts, kept brief
-5. **Attempt history** — if a later resumed attempt succeeded, summarize what
-   changed between the failed and successful attempts
-6. **Fix** — concrete next steps such as retry/resume, more memory/disk, IAM or
-   data-link changes, sample sheet correction, or pipeline/config changes
+1. **Run summary** — pipeline, run name, status, duration, tasks succeeded/failed
+2. **Root cause** — the specific error, context, and failure classification
+3. **Failed tasks** — process(es), exit codes, process tags
+4. **Evidence** — brief log excerpts
+5. **Attempt history** — if a later resumed attempt succeeded, what changed
+6. **Fix** — concrete next steps: retry/resume, more memory/disk, IAM or
+   data-link changes, sample sheet correction, pipeline/config changes
 
 ## External References
 

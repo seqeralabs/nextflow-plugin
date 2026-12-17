@@ -1,8 +1,7 @@
 # Reference Genomes
 
-Pick a reference for the user's organism, check whether it is already local,
-and download it only when the user asks. Confirm the genome with the user
-before any run.
+Pick a reference for the organism, check if it is local, and download only on
+request. Confirm the genome with the user before any run.
 
 ## Organism to genome
 
@@ -60,8 +59,8 @@ Each build keeps the same layout under its bucket path:
 | `bwa_index` | `Sequence/BWAIndex/` | sarek, atacseq |
 | `star_index` | `Sequence/STARIndex/` | rnaseq |
 
-Fetch the minimum (FASTA and GTF) into a user-selected directory; skip files
-that already exist unless the user asks to overwrite:
+Fetch FASTA and GTF into a user-selected directory, skipping existing files
+unless asked to overwrite:
 
 ```bash
 base=https://ngi-igenomes.s3.amazonaws.com/igenomes/Homo_sapiens/NCBI/GRCh38
@@ -74,8 +73,7 @@ curl -fL -C - -o "$dest/genes.gtf" "$base/Annotation/Genes/genes.gtf"
 Index directories hold many files; copy them with the AWS CLI if installed:
 `aws s3 cp --no-sign-request --recursive s3://ngi-igenomes/igenomes/<path>/Sequence/STARIndex/ "$dest/star_index/"`.
 
-Pre-downloading is optional: with `--genome <key>` the pipeline stages the
-references itself on each run.
+Pre-downloading is optional: `--genome <key>` stages references on each run.
 
 ## Pipeline parameters
 

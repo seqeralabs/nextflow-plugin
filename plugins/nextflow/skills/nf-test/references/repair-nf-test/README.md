@@ -15,257 +15,81 @@ manages OAuth for the connected MCP server.
 
 # Repair Failing nf-tests
 
-Fix nf-test failures using evidence, not guesswork. Every decision must trace back
-to concrete test output.
+Fix nf-test failures using evidence, not guesswork: every hypothesis and edit must trace back to concrete test output. Use this for failing tests, snapshot mismatches and assertion errors. For new tests use `nf-test`; for pipeline bugs unrelated to tests use `repair-workflow`.
 
-## When to Use
+Do not change Nextflow version, profiles, executor config, `maxForks`, GPU profiles, resource directives or container/tool versions speculatively, rewrite pipeline logic when only expectations changed, update snapshots blindly, or edit files the failure does not point to.
 
-Load this skill when the user:
-- reports one or more failing nf-tests
-- shares nf-test output showing failures, snapshot mismatches, or assertion errors
-- asks to fix, debug, or repair their nf-test suite
-- needs help understanding why a test broke after a pipeline change
-
-Do not use this skill when:
-- the user wants to write new tests from scratch → use `nf-test`
-- the user wants to fix pipeline logic unrelated to tests → use `repair-workflow`
-
-## Cardinal Rule: Evidence Over Speculation
-
-**Do not guess.** Every hypothesis must cite specific evidence from the test output.
-
-Anti-patterns that this skill exists to prevent:
-- Changing Nextflow version, profiles, or executor config without evidence they caused the failure
-- Rewriting pipeline logic when only test expectations changed
-- Modifying `maxForks`, GPU profiles, resource directives, or container versions speculatively
-- Updating snapshots blindly without understanding what changed and why
-- Making broad changes across multiple files when the failure points to a single assertion
+nf-test always runs fresh in its own managed work directory without `-resume`, so the Nextflow resume cache never causes an nf-test result. Treat every failure as real.
 
 ## Repair Protocol
 
-### Step 1: Examine the failure evidence
+### 1. Examine the evidence
 
-Read the full nf-test output. Extract these facts before doing anything else:
+From the full nf-test output, extract:
 
-1. **Which test(s) failed?** — file path, test name, assertion line
-2. **What type of failure?**
-   - Snapshot mismatch → what changed in the snapshot diff?
-   - Assertion error → which assertion, what was expected vs actual?
-   - Process failure → exit code, stderr content
-   - Infrastructure error → missing files, container issues, timeout
-3. **What specifically differs?** — for snapshot mismatches, identify the exact fields/values that changed (e.g., process count went from 5 to 6, MD5 hash differs, output file name changed)
+1. **Which test failed** — file, test name, assertion line.
+2. **Failure type** — snapshot mismatch (what changed in the diff), assertion error (expected vs actual), process failure (exit code, stderr), or infrastructure (missing files, container, timeout).
+3. **What exactly differs** — e.g. process count 5 → 6, an MD5 changed, an output file name changed.
 
-If the user has not provided sufficient test output:
-- Ask for the full `nf-test test --verbose` output
-- Ask for the `.nf.test.snap` diff if it's a snapshot mismatch
-- Ask for `.command.log` and `.command.err` if a process failed
-- **Stop and ask.** Do not proceed without evidence.
+If output is insufficient, **stop and ask** for the full `nf-test test --verbose` output, the `.nf.test.snap` diff, or `.command.log` / `.command.err` of the failed task. Do not proceed without evidence.
 
-```
-Evidence checklist:
-☐ Test file path and name identified
-☐ Failure type classified
-☐ Specific diff/mismatch values extracted
-☐ Root cause hypothesis formed from evidence (not assumption)
-```
+### 2. Classify into exactly one category
 
-### Step 2: Classify the failure and determine the correct response
+**A. Expected change — update the test.** The pipeline changed intentionally: a process was added (count increases), a tool bump changed checksums, an output channel was renamed/restructured (keys change), a new output was added. Check the change against independent expected behavior, select only the affected test with the project's selector, run with `--update-snapshot`, then review the new snapshot. Never update the whole suite indiscriminately.
 
-Based on the evidence from Step 1, classify into exactly one category:
+**B. Regression — fix the code, not the test.** A process that should run is missing from the trace, outputs are empty or malformed, a non-zero exit with a meaningful `.command.err`, or broken channel wiring.
 
-#### A. Expected change — update the test
-
-The pipeline was intentionally changed and the test needs to reflect reality.
-
-Evidence patterns:
-- A new process was added to the workflow → process count increases
-- A tool version was bumped → output file checksums change
-- An output channel was renamed or restructured → snapshot keys change
-- A new output was added → snapshot gains new entries
-
-Action: update the snapshot or assertion only after checking the intentional contract change against independent expected behavior. Select the affected test using the project's supported selector before passing `--update-snapshot`; the command below shows the flag, not a suite-wide update instruction.
-
-```bash
-nf-test test --update-snapshot
-```
-
-Then verify the updated snapshot looks correct — do not blindly accept.
-
-#### B. Regression — fix the code
-
-The pipeline change introduced a bug that the test correctly caught.
-
-Evidence patterns:
-- A process that should run is now missing from the trace
-- Output files are empty or malformed
-- Exit code is non-zero with a meaningful error in `.command.err`
-- Channel wiring is broken (wrong input, missing input)
-
-Action: fix the pipeline code, not the test. The test is correct.
-
-#### C. Non-deterministic output — stabilize the test
-
-The test is flaky because it asserts on unstable values.
-
-Evidence patterns:
-- Timestamps, dates, or UUIDs in output differ between runs
-- File ordering is non-deterministic
-- Floating-point precision varies
-
-Action: filter out unstable values or use targeted assertions instead of full snapshots.
+**C. Non-deterministic output — stabilize the test.** Timestamps, dates, UUIDs, file ordering or floating-point precision vary between runs. Filter unstable values or use targeted assertions:
 
 ```groovy
-// Instead of snapshotting everything:
-assert snapshot(process.out).match()
-
-// Snapshot only stable outputs:
+// instead of snapshot(process.out).match()
 assert snapshot(process.out.versions).match("versions")
 assert snapshot(
     process.out.report.collect { path(it[1]).readLines().findAll { !it.contains("timestamp") } }
 ).match("report")
 ```
 
-#### D. Environment/infrastructure — fix the setup
+**D. Environment/infrastructure — fix the setup.** Missing test data ("No such file"), container pull failures, unknown profile, out of memory or timeout. Fix configuration, not pipeline code or assertions.
 
-The test itself is fine but the environment is wrong.
+### 3. Plan precise changes
 
-Evidence patterns:
-- "No such file" errors for test data
-- Container pull failures
-- Profile not found
-- Out of memory / timeout
+Before editing, write down: the file(s), the specific edit, why it addresses the step 1 evidence, and the expected test result. If you cannot state all four, gather more evidence. Each change addresses exactly one cause; do not bundle fixes.
 
-Action: fix configuration, not pipeline code or test assertions.
+### 4. Apply one change at a time
 
-### Step 3: Plan precise changes
+Make the smallest edit for the identified cause, without unrelated refactors, and test immediately.
 
-Before editing any file, write out:
+### 5. Run the tests
 
-1. The exact file(s) to change
-2. The specific edit in each file
-3. Why this edit addresses the evidence from Step 1
-4. What the expected test result will be after the edit
+Run only the failing test(s) with `nf-test test --verbose` first, then the full suite to check for regressions. Compare against the step 1 baseline.
 
-If you cannot articulate all four points, return to Step 1 and gather more evidence.
-
-**Scope rule:** each planned change must address exactly one failure cause. Do not
-bundle unrelated fixes.
-
-### Step 4: Apply one change at a time
-
-Make the smallest edit that addresses the identified cause. Then immediately
-proceed to Step 5.
-
-Do not:
-- Make multiple unrelated changes before testing
-- Refactor code that is not related to the failure
-- Change Nextflow version, profiles, or executor config unless Step 1 evidence specifically implicates them
-
-### Step 5: Run the tests
-
-```bash
-# Run only the failing test(s) first
-nf-test test --verbose
-
-# If that passes, run the full suite to check for regressions
-nf-test test --verbose
-```
-
-Capture the full output. Compare against the Step 1 baseline.
-
-### Step 6: Evaluate the result
-
-Three possible outcomes:
+### 6. Evaluate
 
 | Outcome | Evidence | Action |
 |---------|----------|--------|
-| **Fixed** | Previously failing test now passes, no new failures | Proceed to Step 7 |
-| **Improved** | Failure changed in kind (different error, fewer failures) | Return to Step 1 with new output |
-| **Regressed** | New failures appeared, or original failure unchanged | Revert the change, return to Step 1 |
+| **Fixed** | Target test passes, no new failures | Run full suite, then done |
+| **Improved** | Failure materially changed in kind (not just a new line number or reworded error) | Back to step 1 with the new output |
+| **Regressed** | New failures, or original failure unchanged | Revert, back to step 1 |
 
-"Improved" means the failure mode materially changed — not just a different line
-number or a slightly different error message for the same root cause.
+If more failures remain, loop from step 1. If the next step is ambiguous, stop and ask the user.
 
-### Step 7: Decide next action
+## Snapshot diffs
 
-- If all target tests pass → run full suite, verify no regressions, declare done
-- If more failures remain → return to Step 1 with the new test output
-- If the next step is ambiguous → stop and ask the user for clarification
+`.nf.test.snap` is JSON. Interpret changes:
 
-## Snapshot-Specific Guidance
+- **Process count changed** → process added/removed; check if intentional. An unexpected decrease means fix the code.
+- **MD5 changed** → content differs; tool version change or non-determinism. If you cannot trace it to an intentional change, fix the code.
+- **Channel structure changed** → check workflow `emit:` blocks and tuple shapes.
+- **New keys** → new outputs; check if intentional. **Keys disappeared** → likely a regression.
 
-Snapshot mismatches are the most common nf-test failure. Handle them carefully:
-
-### Reading a snapshot diff
-
-The `.nf.test.snap` file is JSON. When a mismatch occurs, compare old vs new:
-
-- **Process count changed** → a process was added/removed from the workflow. Check if intentional.
-- **MD5 hash changed** → file content differs. Check if a tool version changed or if output is non-deterministic.
-- **Channel structure changed** → output channel names or tuple shapes differ. Check workflow `emit:` blocks.
-- **New keys appeared** → new outputs were added. Check if intentional.
-- **Keys disappeared** → outputs were removed. This is likely a regression.
-
-### When to update vs when to fix
-
-Update the snapshot when:
-- You have confirmed the pipeline change was intentional
-- The new snapshot values are correct (not just different)
-- You can explain why each changed value is expected
-
-Fix the code when:
-- The snapshot change reveals missing or malformed output
-- Process count decreased unexpectedly
-- MD5 checksums differ and you cannot trace the cause to an intentional change
-
-### Never update blindly
-
-Running `--update-snapshot` without understanding the diff is the single most
-common mistake. Always read the diff first.
-
-## Anti-Patterns to Reject
-
-Stop immediately if you find yourself:
-
-| Anti-pattern | Why it's wrong |
-|-------------|---------------|
-| Blaming Nextflow caching for a failed nf-test | nf-test always runs fresh in its own nf-test's managed work directory work directory without `-resume`. Nextflow's resume cache has zero effect on nf-test results. A failed nf-test is never a "cached result" — treat every failure as real. |
-| Changing Nextflow version | Version changes cause cascading snapshot diffs unrelated to the bug |
-| Modifying executor/profile config | Profiles rarely cause assertion failures |
-| Adjusting `maxForks`, `cpus`, `memory` | Resource settings don't change test assertions |
-| Rewriting pipeline logic for a snapshot mismatch | The snapshot caught a real change — understand it first |
-| Adding/removing test profiles | Test profiles are infrastructure, not the cause of assertion failures |
-| Updating tool versions speculatively | Tool bumps change checksums everywhere |
-| Making changes to files not referenced in the error | Unrelated edits add noise and risk regressions |
+Update a snapshot only when the change was intentional, the new values are correct (not just different), and you can explain each changed value. Missing or malformed output means fix the code.
 
 ## Escalation
 
-If after two repair cycles (Step 1 → Step 6) the failure persists:
-
-1. Re-read the full test output from scratch
-2. Inspect the actual task outputs reported by the affected test
-3. Compare the `.command.sh` that ran against what you expected
-4. Read the `.nf.test.snap` file directly (not just the diff)
-5. Write a one-paragraph hypothesis explaining the failure
-6. Only then make another edit — or ask the user for help
-
-Do not keep retrying the same approach. If the failure doesn't change after two
-attempts, your hypothesis is wrong.
-
-## Quick Reference
-
-Use nf-test test with verbose or debug output and select the affected tests using
-the user's existing test-selection mechanism. Review snapshot differences before
-updating. Inspect .command.sh, .command.log, and .command.err for the actual task
-reported by the test; do not assume their location.
-
-~~~bash
-nf-test test --verbose
-nf-test test --debug
-~~~
+If the failure persists after two cycles, your hypothesis is wrong; do not retry the same approach. Re-read the full output from scratch, inspect the affected task's actual outputs and `.command.sh` (locations as reported by nf-test, not assumed), read the `.nf.test.snap` file directly, write a one-paragraph hypothesis, and only then edit again or ask the user for help.
 
 ## Related Skills
 
-- `nf-test` for writing new tests, assertion reference, and plugin APIs
-- `repair-workflow` for fixing pipeline logic unrelated to test assertions
+- `nf-test` for writing tests, assertions and plugin APIs
+- `repair-workflow` for pipeline logic unrelated to test assertions
 - `nf-pipeline-design` for structural design rules

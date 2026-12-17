@@ -3,38 +3,14 @@
 
 # snakemake-rules-core
 
-Primary reference for rule semantics to preserve during Snakemake → Nextflow migration.
+Rule semantics to preserve during migration.
 
-## High-value concepts for migration
+- **Rule anatomy:** `input`, `output`, `params`, `log`, `threads`, `resources`, `shell`/`script`/`run` map to process inputs/outputs and directives.
+- **Wildcards:** output patterns drive DAG resolution; `wildcard_constraints` and ambiguous-rule behavior matter when rewriting path logic. Make tuple/meta channels explicit instead of inferring from filenames.
+- **Aggregation and input helpers:** `expand`, `collect`, input functions, `lookup` and `branch` encode fan-in and dynamic dependencies. Map them to channel transforms (`map`, `flatMap`, `collect`, `combine`) and explicit wiring.
+- **Compute:** `threads` and `resources` (including dynamic ones) map to `cpus`, `memory`, `time`, labels and executor config.
+- **Execution form:** `script`, `wrapper`, `conda`, `container` indicate whether to reuse an existing module or write a local one.
 
-### Rule anatomy
-- `input`, `output`, `params`, `log`, `threads`, `resources`, `shell`/`script`/`run`
-- Map to Nextflow `process` input/output blocks and process directives.
+Per rule, record wildcard patterns and constraints, thread/resource semantics, body type (shell/script/wrapper/run), and the `rule all` / default target behavior.
 
-### Wildcards and ambiguity
-- Wildcards drive DAG resolution from output patterns.
-- Constrained wildcards (`wildcard_constraints`) and ambiguous-rule behavior are critical when rewriting path logic.
-- Migration implication: make tuple/meta channels explicit; avoid hidden filename inference.
-
-### Aggregation/input helpers
-- `expand`, `collect`, input functions, `lookup`, `branch` encode fan-in and dynamic dependencies.
-- Migration implication: map to channel transforms (`map`, `flatMap`, `collect`, `combine`, etc.) and explicit workflow wiring.
-
-### Compute directives
-- `threads` and `resources` define scheduling semantics, including dynamic resources.
-- Migration implication: preserve intent with `cpus`, `memory`, `time`, labels, and executor config.
-
-### Execution form
-- `script`, `wrapper`, `conda`, `container` tell you whether to reuse nf-core modules vs local modules.
-
-## Migration checklist from this doc
-
-- Capture wildcard patterns and constraints per rule.
-- Capture resource/thread semantics per rule.
-- Classify each rule body: shell/script/wrapper/run.
-- Identify `rule all`/default target behavior.
-
-## Sources
-
-- ReadTheDocs: https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html
-- Upstream source (authoritative): https://github.com/snakemake/snakemake/blob/main/docs/snakefiles/rules.rst
+Sources: https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html, https://github.com/snakemake/snakemake/blob/main/docs/snakefiles/rules.rst
