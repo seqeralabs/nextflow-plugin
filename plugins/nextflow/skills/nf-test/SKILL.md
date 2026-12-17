@@ -31,19 +31,7 @@ nf-test version
 
 For a new test setup, nf-test init can generate configuration. Adapt it to the user's existing project and chosen test/work locations. Preserve existing profiles, fixtures, and test organization.
 
-Configure required nf-test plugins in nf-test.config:
-
-~~~groovy
-config {
-    plugins {
-        load "nft-utils@0.0.9"
-        load "nft-vcf@1.0.7"
-        load "nft-bam@0.6.1"
-    }
-}
-~~~
-
-These versions describe the bundled reference examples. Confirm compatibility with the installed nf-test version when authoring a real test.
+Load the nf-test plugins the tests need (nft-utils, nft-vcf, nft-bam, ...) in nf-test.config; see [plugins.md](references/plugins.md) for the config block and versions used by the bundled examples. Confirm compatibility with the installed nf-test version.
 
 ## Select the Test Surface
 
@@ -82,7 +70,7 @@ Prefer format-aware nf-test plugins to manual parsing:
 - VCF: nft-vcf, including variantCount, sampleCount, chromosomes, variantsMD5, and targeted variant queries.
 - BAM/CRAM: nft-bam.
 - FASTA/FASTQ: the applicable format plugin.
-- General text, JSON, YAML, checksums, and snapshots: nft-utils.
+- General text, JSON, YAML, checksums, and snapshots: nft-utils ([nft-utils.md](references/nft-utils.md)).
 
 For example:
 
@@ -122,7 +110,7 @@ Use only profiles available in the user's configuration. Narrow execution to the
 
 Inspect the work artifacts and logs reported by nf-test using available host tools. For a failed task, inspect .command.sh, .command.log, and .command.err from the actual task reported by the test. Do not assume their locations.
 
-Treat failures as evidence. Read [nf-test failure repair](references/repair-nf-test/README.md) to distinguish regression from an intentional contract change. Check missing inputs, tuple shape, profile availability, container access, resource requirements, and actual assertion differences before changing pipeline logic.
+Treat failures as evidence. Check missing inputs, tuple shape, profile availability, container access, resource requirements, and actual assertion differences before changing pipeline logic.
 
 ## Setup, Cleanup, and CI
 
@@ -132,10 +120,9 @@ In CI, reproduce the required Nextflow, nf-test, plugin, container, and profile 
 
 ## Bundled References
 
-Consult plugins.md, nft-utils.md, assertions.md, test-data.md, and troubleshooting.md by name when the host makes them available.
-
-For failing suites, assertion errors or snapshot mismatches, read [nf-test failure repair](references/repair-nf-test/README.md) before changing code or expectations. Preserve fixtures unless a reviewed intentional contract change justifies updating them.
+- [plugins.md](references/plugins.md), [nft-utils.md](references/nft-utils.md), [assertions.md](references/assertions.md), [test-data.md](references/test-data.md), [troubleshooting.md](references/troubleshooting.md)
+- Upstream docs: https://www.nf-test.com/
 
 ## Failure repair playbook
 
-When an existing nf-test fails, classify intentional contract change, regression, nondeterminism or infrastructure before editing code, assertions or snapshots. Read [nf-test failure repair](references/repair-nf-test/README.md) before proceeding.
+When an existing nf-test fails (assertion errors, snapshot mismatches), read [nf-test failure repair](references/repair-nf-test/README.md) before changing code, assertions or snapshots. Classify the failure as intentional contract change, regression, nondeterminism or infrastructure first, and preserve fixtures unless a reviewed intentional contract change justifies updating them.

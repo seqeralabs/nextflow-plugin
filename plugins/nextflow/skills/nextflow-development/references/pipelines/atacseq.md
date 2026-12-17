@@ -1,19 +1,9 @@
 <!-- Adapted for the Nextflow plugin: generic host tools and OAuth MCP. -->
 # nf-core/atacseq
 
-**Version:** 2.1.2
-
-**Official Documentation:** https://nf-co.re/atacseq/2.1.2/
-**GitHub:** https://github.com/nf-core/atacseq
-
-> **Note:** When updating to a new version, check the [releases page](https://github.com/nf-core/atacseq/releases) for breaking changes and update the version in commands below.
-
-## Contents
-- [Test command](#test-command)
-- [Samplesheet format](#samplesheet-format)
-- [Parameters](#parameters)
-- [Output files](#output-files)
-- [Quality metrics](#quality-metrics)
+**Version:** 2.1.2 — docs https://nf-co.re/atacseq/2.1.2/, GitHub https://github.com/nf-core/atacseq.
+When updating, check the [releases page](https://github.com/nf-core/atacseq/releases)
+for breaking changes and update the version in the commands below.
 
 ## Test command
 
@@ -33,35 +23,25 @@ TREATMENT,USER_TREAT_REP1_R1_FQ_GZ,USER_TREAT_REP1_R2_FQ_GZ,1
 TREATMENT,USER_TREAT_REP2_R1_FQ_GZ,USER_TREAT_REP2_R2_FQ_GZ,2
 ```
 
-| Column | Required | Description |
-|--------|----------|-------------|
-| sample | Yes | Condition/group identifier |
-| fastq_1 | Yes | User-provided R1 read file reference |
-| fastq_2 | Yes | User-provided R2 read file reference (paired-end required) |
-| replicate | Yes | Replicate number (integer) |
+`sample` is the condition/group; paired-end is required; `replicate` is an
+integer. Full specs in [samplesheets](../samplesheets.md#column-specs).
 
-### Design file for differential analysis
+For differential accessibility, pass a design file with `--deseq2_design USER_DESIGN_FILE`:
+
 ```csv
 sample,condition
 CONTROL,control
 TREATMENT,treatment
 ```
 
-Use with `--deseq2_design USER_DESIGN_FILE`.
-
 ## Parameters
 
-For each run, supply the user's selected samplesheet with `--input` and output
-destination with `--outdir`. The fragments below show pipeline options without
-prescribing input/output locations.
+Supply the user's samplesheet with `--input` and output destination with `--outdir`.
 
-### Minimal run
 ```bash
 nextflow run nf-core/atacseq -r 2.1.2 -profile docker \
     --genome GRCh38 --read_length 50
 ```
-
-### Common parameters
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -72,22 +52,13 @@ nextflow run nf-core/atacseq -r 2.1.2 -profile docker \
 | `--keep_mito` | false | Keep mitochondrial reads |
 | `--min_reps_consensus` | 1 | Min replicates for consensus peaks |
 
-### Differential accessibility
-```bash
---deseq2_design USER_DESIGN_FILE
-```
-
 ## Output files
 
-Locate analysis-ready alignments, peak calls, consensus peaks, coverage tracks,
-library-complexity/TSS-enrichment reports, differential-analysis results if
-requested, and the MultiQC report from the selected run's actual output inventory.
-
-**Key outputs:**
-- `*.mLb.mkD.sorted.bam`: Analysis-ready alignments
-- `*.narrowPeak`: MACS2 peak calls (BED format)
-- `consensus_peaks.bed`: Consensus peaks across replicates
-- `*.bigWig`: Genome browser tracks
+Locate alignments, peaks, consensus peaks, coverage tracks,
+library-complexity/TSS-enrichment reports, differential results if requested,
+and the MultiQC report in the run's actual output inventory. Key outputs:
+`*.mLb.mkD.sorted.bam` (analysis-ready alignments), `*.narrowPeak` (MACS2 peaks,
+BED), `consensus_peaks.bed` (across replicates), `*.bigWig` (browser tracks).
 
 ## Quality metrics
 
@@ -99,7 +70,8 @@ requested, and the MultiQC report from the selected run's actual output inventor
 | FRiP | >30% | 15-30% | <15% |
 | TSS enrichment | >6 | 4-6 | <4 |
 
-**Fragment size**: Should show nucleosomal periodicity (~50bp nucleosome-free, ~200bp mono-nucleosome).
+Fragment sizes should show nucleosomal periodicity (~50bp nucleosome-free,
+~200bp mono-nucleosome).
 
 ## Downstream analysis
 
@@ -110,22 +82,10 @@ peaks <- import("consensus_peaks.bed")
 peakAnno <- annotatePeak(peaks, TxDb = TxDb.Hsapiens.UCSC.hg38.knownGene)
 ```
 
-**Motif analysis:**
-```bash
-Use the selected consensus peaks with HOMER and the matching genome; choose the
-motif-output destination from the user's environment.
-```
+For motifs, run HOMER on the consensus peaks with the matching genome, writing
+to a user-chosen destination.
 
-## Troubleshooting
-
-**Low FRiP**: Check library complexity in the library-complexity report. May indicate over-transposition.
-
-**Few peaks**: Lower threshold with `--macs_qvalue 0.1` or use `--narrow_peak false` for broader peaks.
-
-**High duplicates**: Normal for low-input; pipeline removes by default.
-
-## More Information
-
-- **Full parameter list:** https://nf-co.re/atacseq/2.1.2/parameters/
-- **Output documentation:** https://nf-co.re/atacseq/2.1.2/docs/output/
-- **Usage documentation:** https://nf-co.re/atacseq/2.1.2/docs/usage/
+Troubleshooting: see [troubleshooting](../troubleshooting.md#atac-seq). Full
+[parameters](https://nf-co.re/atacseq/2.1.2/parameters/),
+[output](https://nf-co.re/atacseq/2.1.2/docs/output/) and
+[usage](https://nf-co.re/atacseq/2.1.2/docs/usage/) docs.

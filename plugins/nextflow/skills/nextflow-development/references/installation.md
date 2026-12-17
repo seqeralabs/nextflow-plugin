@@ -1,88 +1,44 @@
 <!-- Adapted for the Nextflow plugin: generic host tools and OAuth MCP. -->
 # Installation
 
-## Contents
-- [Quick install](#quick-install)
-- [Docker setup](#docker-setup)
-- [Singularity setup (HPC)](#singularity-setup-hpc)
-- [nf-core tools (optional)](#nf-core-tools-optional)
-- [Verify installation](#verify-installation)
-- [Common issues](#common-issues)
+## Nextflow and Java
 
-## Quick install
+Install Nextflow per the [official guidance](https://docs.seqera.io/nextflow/install)
+with a supported Java runtime, on the user's normal command path. Verify with
+`nextflow -version` and `java -version`. If the Java version is wrong, select a
+supported JDK via `JAVA_HOME` or the user's runtime manager.
 
-Install Nextflow using its [official installation guidance](https://docs.seqera.io/nextflow/install).
-Choose a supported Java runtime and make the commands available through the user's
-normal command search settings.
+## Docker
 
 ```bash
-nextflow -version
-java -version
-```
-
-## Docker setup
-
-### Linux
-```bash
+# Linux
 sudo apt-get update && sudo apt-get install docker.io
 sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-# Log out and back in
+sudo usermod -aG docker $USER   # then log out and back in (fixes "permission denied")
+docker run hello-world          # verify
 ```
 
-### macOS
-Download Docker Desktop: https://docker.com/products/docker-desktop
+macOS: install Docker Desktop (https://docker.com/products/docker-desktop).
 
-### Verify
-```bash
-docker run hello-world
-```
-
-## Singularity setup (HPC)
+## Singularity (HPC)
 
 ```bash
-# Ubuntu/Debian
-sudo apt-get install singularity-container
-
-# Or via conda
-conda install -c conda-forge singularity
+sudo apt-get install singularity-container     # Ubuntu/Debian
+conda install -c conda-forge singularity       # or via conda
 ```
 
-### Configure cache
-
-If the runtime requires `NXF_SINGULARITY_CACHEDIR`, set it to a user-selected
-writable cache location appropriate for the execution environment.
+If needed, set `NXF_SINGULARITY_CACHEDIR` to a user-selected writable cache.
 
 ## nf-core tools (optional)
 
 ```bash
 pip install nf-core
+nf-core list                       # available pipelines
+nf-core launch rnaseq              # interactive parameter selection
+nf-core download rnaseq -r 3.14.0  # offline use
 ```
 
-Useful commands:
-```bash
-nf-core list                    # Available pipelines
-nf-core launch rnaseq           # Interactive parameter selection
-nf-core download rnaseq -r 3.14.0  # Download for offline use
-```
+## Verify
 
-## Verify installation
-
-Run the selected pipeline's small test profile with a user-selected output
-destination, then confirm its expected reports and completion status.
-
-## Common issues
-
-**Java version wrong:**
-Select the installed supported JDK through `JAVA_HOME` or the user's normal
-runtime-management mechanism.
-
-**Docker permission denied:**
-```bash
-sudo usermod -aG docker $USER
-# Log out and back in
-```
-
-**Nextflow not found:**
-Make the installed Nextflow command available through the user's normal shell
-or runtime-management settings.
+Run the selected pipeline's test profile with a user-selected output
+destination and confirm its reports and completion status.

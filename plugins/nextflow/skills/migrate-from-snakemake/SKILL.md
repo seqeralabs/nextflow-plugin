@@ -10,171 +10,99 @@ description: >
 ## Using this skill
 
 Use the tools and runtimes available in the user's session. Establish the
-pipeline, input data and execution environment from their request or current
-context. Use user-selected locations for files and results. Consult companion
-skills, bundled references and optional helpers by name when available.
+pipeline, input data and execution environment from their request or context,
+and use user-selected locations for files and results.
 
-For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) connection reference. Any `platform_*` examples
-describe API operations. Discover their exact names and parameter schemas with
-`search_seqera_api`, then invoke `call_seqera_api` using those schemas. The host
-manages OAuth for the connected MCP server.
-
+For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) reference. `platform_*` examples
+describe API operations: discover exact names and schemas with `search_seqera_api`,
+then invoke `call_seqera_api`. The host manages OAuth for the connected MCP server.
 
 # Migrate from Snakemake to Nextflow
 
-Convert a Snakemake pipeline to Nextflow **incrementally**. Do not attempt a one-shot rewrite.
+Convert a `Snakefile` / `*.smk` workflow to Nextflow DSL2 **incrementally**, preserving behavior with tests and golden outputs. Do not attempt a one-shot rewrite.
 
-## When to Use
-
-Load this skill when the user wants to:
-- Convert Snakemake to Nextflow
-- Port a `Snakefile` / `*.smk` workflow to DSL2
-- Replace Snakemake wrappers/rules with Nextflow modules
-- Preserve behavior using tests and golden outputs while migrating
-
-## Migration Strategy (Human-like, test-first)
+## Migration loop
 
 ### 0) Detect nf-core compliance requirements first
 
-If the pipeline contains `.nf-core.yml`, the user requests nf-core compatibility, or `manifest.name = "nf-core/<name>"` is required, preserve the nf-core scaffolding and validate it with `nf-core pipelines lint` alongside the migrated workflow.
+If the pipeline has `.nf-core.yml`, the user asks for nf-core compatibility, or `manifest.name = "nf-core/<name>"` is required, preserve the nf-core scaffolding. Bootstrap before any process exists:
 
-Bootstrap these files before any process exists:
+- `.nf-core.yml` — `repository_type: pipeline`, `nf_core_version`, lint config
+- `nextflow.config` — `manifest.name = "nf-core/<pipeline>"`, `manifest.version`, `manifest.nextflowVersion = "!>=24.04.0"`, a `params {}` block
+- Resource and retry config — `process.errorStrategy`, label defaults (`process_low`, `process_medium`, `process_high`)
+- Per-process `withName:` publication blocks for every process that emits files
+- Subworkflows that declare inputs/outputs and emit a software-versions channel, fed by per-process `versions.yml`
 
-- `.nf-core.yml` — pipeline metadata + lint config (`repository_type: pipeline`, `nf_core_version`)
-- `nextflow.config` — `manifest.name = "nf-core/<pipeline>"`, `manifest.version`, `manifest.nextflowVersion = "!>=24.04.0"`, plus a `params {}` block
-- Resource and retry configuration — `process.errorStrategy`, resource defaults keyed by labels (`process_low`, `process_medium`, `process_high`)
-- Per-process publication configuration — `withName:` `publishDir` blocks for every process that emits files
-- Subworkflow metadata — each subworkflow declares inputs/outputs and emits a software-versions channel
-- Per-process `versions.yml` emission so subworkflows can collect software versions
+Before declaring done, run `nf-core pipelines lint -k <keys> --json <file>` from the pipeline root, covering `nfcore_yml`, `nextflow_config`, `base_config`, `modules_config`, `local_component_structure`, `pipeline_todos`, `template_strings` and `merge_markers`. For full conventions, chain `maintain-nf-core-pipeline` and read its `nf-core-conventions.md`.
 
-Check the relevant lint rules, including `nfcore_yml`, `nextflow_config`, `base_config`, `modules_config`, `local_component_structure`, `pipeline_todos`, `template_strings`, and `merge_markers`. Run `nf-core pipelines lint -k <keys> --json <file>` from the pipeline root before declaring the migration done.
+### 1) Establish the source of truth before edits
 
-For the complete conventions (branches, edit policy, CLI commands), chain `maintain-nf-core-pipeline` and read its `nf-core-conventions.md`.
-
-### 1) Establish source-of-truth before edits
-
-0. **Audit readiness first** — run `audit-conversion-readiness` over
-   the Snakefile and its config. Every `config[...]` key with no configfile entry,
-   every `script:`/`wrapper:` that is not in the handover, and every reference path
-   on an unreachable mount is a blocker that stops a baseline run before it starts.
-1. **Visualize the DAG first** — run `snakemake --rulegraph | dot -Tsvg > rulegraph.svg` to see the rule dependency structure at a glance. Use `--dag` for the full job-level DAG or `--filegraph` for file-level dependencies.
-2. Find and run existing tests first (if present).
-3. Run the Snakemake pipeline end-to-end on a small fixture dataset.
-4. Save expected outputs (checksums, row counts, key reports) as migration baseline.
-5. If no tests exist, create baseline regression checks from this run.
-
-Treat this as your spec. The rulegraph is your conversion roadmap — each node becomes a Nextflow process, each edge becomes a channel connection.
+1. **Audit readiness** with `audit-conversion-readiness` over the Snakefile and config. Any `config[...]` key with no configfile entry, `script:`/`wrapper:` missing from the handover, or reference path on an unreachable mount blocks a baseline run.
+2. **Inventory and visualize** the DAG (see the [playbook](references/snakemake-nextflow-playbook.md)); the rulegraph is the conversion roadmap: each node becomes a process, each edge a channel.
+3. Run existing tests, then run Snakemake end-to-end on a small fixture.
+4. Save expected outputs (checksums, row counts, key reports) as the baseline; if no tests exist, create regression checks from this run.
 
 ### 2) Convert tests early
 
-- Convert Snakemake behavior checks into `nf-test` suites:
-  - **Spec tests**: expected behavior for core pipeline paths
-  - **Regression tests**: known bug reproductions and fixes
-- Start with failing tests when reproducing migration bugs.
+Port behavior checks to `nf-test` as **spec tests** (core paths) and **regression tests** (known bugs). Start with a failing test when reproducing a migration bug.
 
-### 3) Convert top-level workflow first
+### 3) Convert the top-level workflow first
 
-- Use the rulegraph from step 1 as the blueprint — translate each rule node to a process, each edge to a channel.
-- Translate the main `Snakefile` into `main.nf` + `nextflow.config` skeleton.
-- Map global config and top-level DAG flow before implementing every rule detail.
-- Keep process stubs minimal but executable so the workflow compiles early.
-- For non-trivial param surfaces: [parameter triage](../nextflow-schema/references/triage-pipeline-parameters/README.md) before locking `nextflow.config`.
+Translate the main `Snakefile` into a `main.nf` + `nextflow.config` skeleton following the rulegraph. Map global config and DAG flow before rule details; keep process stubs minimal but executable so it compiles early. For non-trivial parameter surfaces, use [parameter triage](../nextflow-schema/references/triage-pipeline-parameters/README.md) before locking `nextflow.config`.
 
 ### 4) Decompose by responsibility
 
-- Included `*.smk` files → **subworkflows**
-- Snakemake wrappers / rule bodies → **modules**
-- Keep one logical operation per module.
+Included `*.smk` files → **subworkflows**; wrappers and rule bodies → **modules**, one logical operation each.
 
-### 5) Prefer nf-core modules as starting points
+### 5) Prefer existing modules
 
-For each wrapper/rule tool, call `search-existing-modules` first — it returns a verdict (reuse nf-core, vendor a community module, or canonical invocation for a project-owned module). Patch only the delta for local behavior.
+For each wrapper/rule tool, run `search-existing-modules` first: it returns a verdict (reuse nf-core, vendor a community module, or a canonical invocation for a project-owned module). Patch only the local delta.
 
 ### 6) Wire dataflow explicitly
 
-- Snakemake wildcards become channel values (often tuple/meta patterns).
-- `expand()` fan-in patterns map to `.collect()` / `.toList()` where required.
-- Keep inputs/outputs explicit in every process.
+Wildcards become channel values (tuple/meta patterns); `expand()` fan-in maps to `.collect()` / `.toList()`. Keep every process's inputs and outputs explicit.
 
 ### 7) Iterate in small verified chunks
 
-For each converted piece:
-1. Make one focused change.
-2. Run targeted `nf-test`.
-3. Run `nextflow run <pipeline> -preview`.
-4. Run `nextflow lint`.
-5. Re-run fixture workflow and compare against Snakemake baseline.
+For each change: run targeted `nf-test`, `nextflow run <pipeline> -preview`, `nextflow lint`, then re-run the fixture and compare against the Snakemake baseline (file parity, checksums for deterministic artifacts, metric tolerances otherwise). On mismatch, add a regression test before patching.
 
-## Snakemake → Nextflow Mapping
+## Snakemake → Nextflow mapping
 
 | Snakemake | Nextflow DSL2 |
 |---|---|
 | `rule x:` | `process X {}` |
 | `input:` / `output:` | `input:` / `output:` blocks |
-| Wildcards (`{sample}`) | Channel values / tuple metadata |
-| `SAMPLES = [...]` + wildcards | Samplesheet CSV + `splitCsv` + tuple/meta channels |
-| `include: "foo.smk"` | Import the selected module or subworkflow using the user's existing project organization |
+| Wildcards (`{sample}`), `SAMPLES = [...]` | Samplesheet CSV (`params.samplesheet`) + `splitCsv` + `[id: row.sample]` meta tuples |
+| `include: "foo.smk"` | Module or subworkflow imported per the project's existing organization |
 | `wrapper:` | nf-core module or local module |
-| `conda:` / `container:` | `conda` / `container` directives (verify versions for target platform) |
-| `threads:` | `cpus` config + `task.cpus` |
-| `resources:` | process directives (`memory`, `time`, `disk`) |
+| `conda:` / `container:` | `conda` / `container` directives (verify versions for the target platform) |
+| `threads:` / `resources:` | `cpus` + `task.cpus`; `memory`, `time`, `disk` directives |
 | `configfile:` | `params` in `nextflow.config` |
-| `rule all:` targets | workflow outputs / reachable DAG |
-| `script:` using a user-provided helper | Refactored script with CLI args (replace `snakemake.input` → `sys.argv`) |
+| `rule all:` targets | Workflow outputs / reachable DAG |
+| `script:` with `snakemake.*` objects | Script with CLI args (see below) |
 | Pre-built indexes (assumed) | Explicit INDEX process before alignment |
-| `snakemake --dag/--rulegraph` | `nextflow run <pipeline> -preview` (DAG visualization) |
+| `snakemake --dag/--rulegraph` | `nextflow run <pipeline> -preview` |
 
-## Common Pitfalls
+## Common pitfalls
 
-### Conda/container version resolution
+**Version pins.** Tutorial and wrapper pins often don't exist on every platform. Never copy them blindly: check with `conda search -c bioconda <pkg>` for the target (`osx-arm64`, `linux-64`), prefer current stable versions (e.g. `bioconda::bwa=0.7.19`, not `0.7.17`), and fall back to a container (BioContainers mulled images for tool bundles like bwa + samtools). See [conda troubleshooting](references/nextflow-conda-troubleshooting.md).
 
-Snakemake tutorials and wrappers often pin old package versions that may not exist on all platforms.
+**Implicit prerequisites.** Any file in an `input:` that no rule produces must become an explicit process or param: aligner indexes (BWA, Bowtie2, STAR, HISAT2) wired before alignment; `samtools faidx` / `dict` / `picard CreateSequenceDictionary` when tools need `.fai`/`.dict`; BLAST/Kraken2 databases built, downloaded, or accepted as params.
 
-- **Never copy version pins blindly.** Verify packages exist for the target platform (`osx-arm64`, `linux-64`) before running.
-- Run `conda search -c bioconda <pkg>` to check availability.
-- Prefer current stable versions over old tutorial pins (e.g., `bioconda::bwa=0.7.19` not `0.7.17`).
-- Bioconda ARM64 coverage lags behind x86 — if a version is missing, try the latest available or fall back to a container.
-- When using containers, prefer BioContainers mulled images that bundle related tools (e.g., bwa + samtools).
+**`script:` blocks.** `snakemake.input`, `.output`, `.params`, `.threads` don't exist in Nextflow. Convert to CLI arguments: inputs to positional or `argparse` args, outputs to args or fixed names in the process script, `threads` to `task.cpus`, params to named args or environment variables.
 
-### Implicit prerequisites
-
-Snakemake workflows often assume pre-built artifacts exist without a rule to create them. These **must become explicit Nextflow processes**:
-
-- **Aligner indexes** (BWA, Bowtie2, STAR, HISAT2) — add an INDEX process that runs before alignment. Wire its output to the alignment process input.
-- **Genome dicts/faidx** (`samtools faidx`, `samtools dict`, `picard CreateSequenceDictionary`) — add explicit processes if downstream tools require `.fai` or `.dict` files.
-- **Database files** (BLAST DBs, Kraken2 DBs) — add download/build processes or accept as params.
-- **Clue:** any file referenced in `input:` that no rule produces is an implicit prerequisite.
-
-### Script block conversion
-
-Snakemake `script:` blocks use magic objects (`snakemake.input`, `snakemake.output`, `snakemake.params`, `snakemake.threads`). These don't exist in Nextflow — convert to CLI arguments:
-
-- `snakemake.input[0]` → positional arg (`sys.argv[1]`) or named arg (`argparse`)
-- `snakemake.output[0]` → positional arg or hardcoded output name in the process script
-- `snakemake.threads` → `task.cpus` (passed via process script template)
-- `snakemake.params.foo` → named arg or environment variable
-
-### Sample handling
-
-- Snakemake `SAMPLES = ["A", "B"]` + expand/wildcards → Nextflow samplesheet CSV + `splitCsv` + tuple/meta channels.
-- Prefer samplesheet input (`params.samplesheet`) over hardcoded sample lists for reproducibility and flexibility.
-- Use `[id: row.sample]` meta maps to carry sample identity through the channel graph.
-
-## Delivery Checklist
+## Delivery checklist
 
 - [ ] Baseline Snakemake run captured on fixture data
-- [ ] Tests exist (spec + regression)
-- [ ] Main workflow compiles (`nextflow run <pipeline> -preview`)
-- [ ] Rule groups split into subworkflows/modules
-- [ ] nf-core module reuse attempted before custom modules
-- [ ] Lint passes (`nextflow lint`)
-- [ ] Migrated outputs compared to Snakemake baseline
-- [ ] Migration notes document known deltas
+- [ ] Spec and regression tests exist
+- [ ] Main workflow compiles (`nextflow run <pipeline> -preview`) and `nextflow lint` passes
+- [ ] Rule groups split into subworkflows/modules, with module reuse attempted first
+- [ ] Migrated outputs compared to the baseline; migration notes document known deltas
 
 ## References
 
-- `snakemake-nextflow-playbook.md` — practical migration command patterns and module sourcing flow
-- `snakemake-writing-workflows.md` — Snakefile grammar checklist for migration inventory
-- `snakemake-rules-core.md` — authoritative rule semantics (wildcards/resources/aggregation)
-- `snakemake-testing-unit-tests.md` — baseline test generation and migration-to-nf-test guidance
-- `nextflow-conda-troubleshooting.md` — conda resolution failures, platform checks, container fallbacks
+- [snakemake-nextflow-playbook.md](references/snakemake-nextflow-playbook.md) — DAG inventory commands and per-rule conversion flow
+- [snakemake-writing-workflows.md](references/snakemake-writing-workflows.md) — Snakefile grammar checklist for the inventory
+- [snakemake-rules-core.md](references/snakemake-rules-core.md) — rule semantics (wildcards, resources, aggregation)
+- [snakemake-testing-unit-tests.md](references/snakemake-testing-unit-tests.md) — baseline test generation and porting to nf-test
+- [nextflow-conda-troubleshooting.md](references/nextflow-conda-troubleshooting.md) — conda failures, platform checks, container fallbacks

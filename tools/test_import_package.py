@@ -52,7 +52,7 @@ class ImportTests(unittest.TestCase):
             (package / ".codex-plugin/plugin.json").write_text(json.dumps({"interface": {
                 "displayName": "Nextflow", "shortDescription": "Fixture", "longDescription": "Fixture"}}))
             overlays = repo / "tools/curation/overlays"
-            self.assertEqual(len(list(overlays.rglob("*.md"))), 9)
+            self.assertEqual(len(list(overlays.rglob("*.md"))), 59)
             for attempt in range(2):
                 result = subprocess.run([sys.executable, "-I", str(repo / "tools/import_package.py"),
                                          str(package)], capture_output=True, text=True)

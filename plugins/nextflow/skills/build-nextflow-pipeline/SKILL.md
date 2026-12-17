@@ -18,150 +18,93 @@ description: >
 ## Using this skill
 
 Use the tools and runtimes available in the user's session. Establish the
-pipeline, input data and execution environment from their request or current
-context. Use user-selected locations for files and results. Consult companion
-skills, bundled references and optional helpers by name when available.
+pipeline, input data and execution environment from their request or context,
+and use user-selected locations for files and results.
 
-For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) connection reference. Any `platform_*` examples
-describe API operations. Discover their exact names and parameter schemas with
-`search_seqera_api`, then invoke `call_seqera_api` using those schemas. The host
-manages OAuth for the connected MCP server.
-
+For Seqera operations, read the [MCP connection](../launch-workflow/references/seqera-mcp/README.md) reference. `platform_*` examples
+describe API operations: discover exact names and schemas with `search_seqera_api`,
+then invoke `call_seqera_api`. The host manages OAuth for the connected MCP server.
 
 # Build a Nextflow Pipeline
 
 ## Choose the construction path
 
-For composing existing Registry modules, read [registry composition](references/create-workflow/README.md) and follow its plan → approval → module validation → composition → end-to-end verification loop. For a single module, use `run-module`; a wrapper workflow is unnecessary.
+- **Composing existing Registry modules:** read [registry composition](references/create-workflow/README.md) and follow its plan → approval → module validation → composition → end-to-end verification loop. For a single module, use `run-module`; no wrapper workflow.
+- **Scripts, notebooks, repositories, papers or analysis descriptions:** follow the phases below. For Python, R or Jupyter source, also read the matching playbook: [Python](references/convert-python-script/README.md), [R](references/convert-r-script/README.md), [notebook](references/convert-jupyter-notebook/README.md).
 
-For scripts, notebooks, repositories or analysis descriptions, use the source-material phases below. Load `nf-pipeline-design` for code-level rules in either path.
+Either way, read `nf-pipeline-design` first: it owns the code-level rules (`main.nf` shape, subworkflow/module boundaries, operators vs. modules, containers). This skill owns the planning that precedes them.
 
-This skill guides the **planning** of a Nextflow pipeline that is being built from something that already exists: a set of scripts, a GitHub repository, a Jupyter or R notebook, a methods section in a paper, or a half-formed description of an analysis.
+The phases are ordered; do not skip ahead. The most common failure is writing modules before the data flow is clear, which yields the original script transcribed into processes instead of a pipeline designed for parallel execution and reuse.
 
-**Read `nf-pipeline-design` first.** That skill defines what clean Nextflow code looks like (`main.nf` shape, subworkflow/module boundaries, operators vs. modules, containers). This skill defines the *process of getting there* — everything that must happen **before and during** the decision to write a single `.nf` file. The two are meant to be used together: plan with this skill, write with the other.
+## Delegate bounded steps
 
-The phases below are ordered. Do not skip ahead. The single most common failure mode when translating existing work into Nextflow is writing modules before the data flow is clear — the resulting pipeline looks like the original script transcribed into processes, not a pipeline designed for parallel execution and reuse.
+When the host supports subagents, delegate steps that need only a tight input; otherwise run the companion skills sequentially.
 
-## Delegate context-free steps to subagents
-
-Several steps in this flow do not need the full planning conversation to do their job — they just need a tight input (source material, a tool name, an analysis step) and return a structured artifact. Hand those steps off to subagents in parallel whenever you can. It is faster, keeps the main conversation focused on decisions that actually require context, and lets you fan out over many tools or analysis steps at once.
-
-Delegate only when the host supports subagents; otherwise perform the same steps sequentially using the companion skills below. Include the relevant skill instructions and tight input in each delegated task.
-
-| Phase step | Delegate? | Companion skill |
+| Step | Delegate? | Companion skill |
 |---|---|---|
-| Auditing what the source material actually points at | **Yes** — hand the source material to one subagent | `audit-conversion-readiness` |
-| Mapping the data flow | No — this is the core act of planning, keep it in the main conversation | — |
-| Triaging parameters and drafting `nextflow_schema.json` | **Yes** — hand the source material to one subagent | `nextflow-schema` |
-| Designing channels and metadata | No — needs the data flow map as live context | — |
-| Comparing alternatives, only when requested or the selected tool is blocked | **Optional** — delegate the bounded comparison when useful | `find-alternative-tools` |
-| Searching for existing Nextflow modules for each chosen tool | **Yes — one subagent per tool, in parallel** | `search-existing-modules` |
-| Building and verifying the container for each tool branch | **Yes — one subagent per tool, in parallel** | `create-container` |
-| Writing `main.nf`, subworkflows, and modules | No — this is a synthesis step that uses every prior artifact | — |
+| Audit what the source material points at | Yes, one subagent | `audit-conversion-readiness` |
+| Map the data flow | No, core planning | — |
+| Triage parameters, draft `nextflow_schema.json` | Yes, one subagent | `nextflow-schema` |
+| Design channels and metadata | No, needs the map | — |
+| Compare alternatives (only if requested or the tool is blocked) | Optional | `find-alternative-tools` |
+| Search for existing modules | Yes, one per tool, in parallel | `search-existing-modules` |
+| Build and verify containers | Yes, one per tool, in parallel | `create-container` |
+| Write `main.nf`, subworkflows, modules | No, synthesis | — |
 
-The main conversation's job is to orchestrate: produce the data flow map with the user, spawn subagents with the right skills and inputs, collect their artifacts, integrate them, and keep the planning document coherent. Subagents do the bounded, parallelizable research and scaffolding.
-
-When delegating, each subagent prompt should contain:
-
-- A clear statement of the step's bounded task (paraphrased from the skill).
-- The tight input (paths to source material, the tool or analysis step name).
-- Any constraints the main conversation has already committed to (target executor, license restrictions, must-use-this-container).
-
-Do not include the full conversation history. The subagent skills are designed to work from the tight input alone — that is the point.
+Each delegated prompt contains the bounded task, the tight input (source paths, tool or step name) and committed constraints (executor, license limits, required containers) — not the conversation history. The main conversation orchestrates: builds the map with the user, collects subagent artifacts, and keeps the planning document coherent.
 
 ## Planning artifacts
 
-Keep planning artifacts in the user's chosen project locations, or provide them
-in the conversation when file access is unavailable. Respect existing project
-organization. The useful artifacts are:
+Keep these in the user's chosen project locations (or in the conversation when file access is unavailable), respecting existing layout:
 
-- **the planning document** — the living planning document. One markdown file with sections for: data flow map, samplesheet design, channel shapes, subworkflow scoping with chosen tools per step, alternative-tool rationale, test-inputs table, container verification status. Every phase adds to it; subagent outputs get pasted or linked into the relevant section.
-- **`nextflow_schema.json`** — the parameter contract. First-pass draft from Phase 1 (produced by `nextflow-schema`), augmented in Phase 3 with approved implemented tool choices (if any) and relevant tool arguments revealed by module search. Always the source of truth for what the pipeline accepts.
-- **`nextflow.config`** — mirrors schema defaults, declares profiles, loads `modules.config`. First-drafted in Phase 1 alongside the schema; stays in sync with it.
-- **`modules.config`** — plumbs surfaced parameters into `ext.args` per module. Drafted in Phase 3 once tools are picked.
-- **`tower.yml`**, when Platform report integration is requested, maps the pipeline's primary published human-readable outputs to Nextflow Platform report entries. Draft it from the planned output layout and verify every pattern against a real run.
-- **the sample-sheet schema** — samplesheet schema, validates each row of the samplesheet at launch. Separate from `nextflow_schema.json` (which validates parameters, not rows). Drafted in Phase 1 once "what is a sample" is settled.
-- **the user's selected test data** — small, representative test inputs per tool. Identified during Phase 1 (the triage subagent returns a test-inputs manifest as a secondary artifact) and consumed by `create-container` subagents in Phase 4.
-
-Treat `nextflow_schema.json` as a **living artifact** across phases. The Phase 1 draft is not the final version — each later phase may add new parameters (`enum` values for approved implemented alternatives, new `ext.args` knobs after module search), and the main conversation is responsible for keeping the schema, `nextflow.config`, and the planning document in sync as those additions come in.
+- **Planning document** — one living markdown file with sections: data flow map, samplesheet design, channels, subworkflow scoping and selected tools, alternative-tool rationale (if any), module sourcing, test inputs, container verification. Paste or link subagent outputs into the matching section.
+- **`nextflow_schema.json`** — the parameter contract and source of truth. Drafted in Phase 1; augmented in Phase 3 with approved tool-choice `enum`s and tool arguments revealed by module search. Keep `nextflow.config` and the planning document in sync with every change.
+- **`nextflow.config`** — mirrors schema defaults, declares profiles, loads `modules.config`.
+- **`modules.config`** — plumbs surfaced parameters into `ext.args` per module (Phase 3).
+- **Sample-sheet schema** — validates each samplesheet row at launch; separate from `nextflow_schema.json`, which validates parameters.
+- **Test data** — a small representative input per heavy tool, identified in Phase 1, consumed by `create-container` in Phase 4.
+- **`tower.yml`** — only when Platform reports are requested: map the primary published human-readable outputs to report entries and verify every pattern against a real run.
 
 ## Conversion contract
 
-For Python, R or Jupyter source, read the matching conversion playbook before scaffolding. Audit external files, helper code, dependencies and notebook state. Run the source on a small representative fixture when possible and record expected scientific outputs before changing execution structure. If the source cannot run, state that equivalence is unverified.
+Audit external files, helper code, dependencies and notebook state. Run the source on a small representative fixture when possible and record expected scientific outputs before restructuring; if it cannot run, state that equivalence is unverified.
 
-Preserve tested algorithms by wrapping them. Split only at meaningful independently executable boundaries; file loading or a notebook cell alone does not justify a process. Preserve within-task threading and global/statistical operations. Validate the converted pipeline against the baseline outputs using exact or format-aware/tolerance-based checks appropriate to the algorithm. Compilation and lint alone do not establish equivalence.
+Preserve tested algorithms by wrapping them. Split only at meaningful, independently executable boundaries; file loading or a notebook cell alone does not justify a process. Preserve within-task threading and global/statistical operations. Validate the converted pipeline against the baseline with exact or format-aware/tolerance-based checks; compilation and lint alone do not establish equivalence.
 
-Use output syntax supported by the selected Nextflow version and the project's publication contract; legacy examples using `publishDir` are not a reason to undo workflow outputs.
+Use output syntax supported by the selected Nextflow version and the project's publication contract; legacy `publishDir` examples are not a reason to undo workflow outputs.
 
-## Phase 0 — Audit what the source material points at
+## Phase 0 — Audit the source material
 
-Source material routinely references data and helper code that is not actually
-available: absolute paths into a lab NAS, reference bundles nobody can reach from
-here, a helper script that never made it into the handover. Finding that out after
-the modules exist is the most expensive way to learn it.
-
-Run `audit-conversion-readiness` on the source material first. It
-returns a blockers-first report — unreachable paths, missing tool code, tools with
-no distributable container — plus one consolidated list of what to ask the user.
-Fold the surviving references into Phase 1's data flow map and parameter triage.
+Source material often references unreachable data (lab NAS paths, private reference bundles) or helper code missing from the handover. Run `audit-conversion-readiness` first; it returns a blockers-first report (unreachable paths, missing tool code, tools with no distributable container) and one consolidated list of questions for the user. Fold the surviving references into Phase 1.
 
 ## Phase 1 — Map the data flow
 
-Before anything else, produce an explicit map of how data moves through the intended pipeline. This map is the single most important artifact of the planning phase: every later decision depends on it, and errors here propagate everywhere.
+Every later decision depends on this map. It must answer concretely:
 
-The map should answer, concretely:
-
-- **What is the input data?** Not "sequences" — *which* sequences, in which format, from where, at what scale.
-- **What are the pipeline parameters?** Every knob in the source material that has an observable effect on output is a candidate parameter. Triage them into user-facing vs. internal constants, then draft the initial `nextflow.config` with default values (see "Design the parameter surface" below).
-- **What is the first subworkflow?** What does it accomplish? Why is it there (what invariant does it establish for the rest of the pipeline)?
-- **Same for every subsequent subworkflow**, in order. Each one needs a one-sentence rationale. If you can't articulate why a subworkflow exists, it probably shouldn't.
-- **What are the outputs?** Files, reports, derived data — and who consumes them.
+- **Input data:** which data, in which format, from where, at what scale.
+- **Parameters:** every knob with an observable effect on output (see below).
+- **Each subworkflow, in order:** what it accomplishes and a one-sentence rationale (what invariant it establishes). If you can't say why it exists, it probably shouldn't.
+- **Outputs:** files, reports, derived data, and who consumes them.
 
 ### The samplesheet is the input contract
 
-Pipelines should be driven by a **samplesheet** — a CSV or TSV whose rows correspond to samples, where a *sample* is defined as the unit the pipeline processes in parallel. The samplesheet is how Nextflow parallelizes work; without it, you don't have a pipeline, you have a script with extra steps.
-
-When mapping the flow, decide early:
-
-- What is a "sample" in this pipeline? (one FASTQ pair, one patient, one protein, one image stack…)
-- What per-sample metadata is needed? (sample ID, condition, reference genome, model name…)
-- Which inputs are per-sample vs. global?
-
-Global inputs (a reference genome, a model checkpoint, a blastdb) are parameters, not samplesheet columns.
-
-Once "what is a sample" is settled, draft **the sample-sheet schema** — a JSON schema that validates each row of the samplesheet. nf-schema uses this file to validate the CSV at launch (e.g. required columns, allowed values, file-path patterns). Keep it distinct from `nextflow_schema.json`, which validates pipeline parameters, not samplesheet rows.
+A samplesheet (CSV/TSV) has one row per *sample*: the unit the pipeline processes in parallel. Decide what a sample is (a FASTQ pair, a patient, a protein, an image stack), which per-sample metadata is needed, and which inputs are global. Global inputs (reference genome, model checkpoint, blastdb) are parameters, not columns. Then draft the sample-sheet schema (required columns, allowed values, file-path patterns) for nf-schema to validate at launch.
 
 ### Design the parameter surface
 
-A Nextflow pipeline's parameters are its public API. Every time someone runs the pipeline, these are the knobs they see. Getting them right at the planning stage is much cheaper than renaming them after downstream configs, tests, and docs exist.
+Parameters are the pipeline's public API; renaming them later breaks configs, tests and docs. List every value in the source (script args, notebook cells, tool CLI flags, hard-coded constants, arguments buried in helpers) that affects output, then triage:
 
-Go through the source material (scripts, notebook cells, CLI flags in the original tool, hard-coded constants, tool arguments buried in helper functions) and list **every** value that has an observable effect on the output. Then triage:
+- **Surface as a parameter** — inputs, outdir, result-affecting thresholds, tool/algorithm choices, reference paths, and any tool flag discussed in the paper, README or notebook (k-mer size, model checkpoint, significance threshold).
+- **Pin as an internal constant** — values that are part of the tool's own contract (fixed seed, internal format version); these may stay hardcoded in `ext.args`.
+- **Profile, not param** — environment choices (executor, container engine, test inputs).
 
-- **Surface as a parameter** — anything the user would reasonably want to change: inputs, output directory, thresholds that affect results, tool/algorithm choices, reference genome paths, **and any tool flag whose value matters enough to be discussed in the original paper, README, or notebook** (e.g. k-mer size, model checkpoint, significance threshold). These get declared at the top level so they are discoverable, validated, and overridable from the CLI.
-- **Pin as a true internal constant** — defaults that are genuinely never touched and are part of the tool's own contract (e.g. a fixed random seed for reproducibility, an internal file format version). These can stay hardcoded in `ext.args`.
-- **Expose as a profile, not a param** — environment-dependent choices (executor, container engine, test inputs) belong in `profiles {}`.
+When in doubt, surface: removing an unused parameter is trivial, promoting a constant is a breaking change.
 
-When in doubt, surface. A parameter that turns out to be unused is trivial to remove; a constant that turns out to matter requires a breaking change to promote.
+**Delegate when available** to `nextflow-schema` with the source material. It returns the triaged parameter list, a first-pass `nextflow_schema.json`, a `nextflow.config` skeleton and a **test-inputs manifest** (one minimal representative input per heavy tool). Review its uncertainty flags before accepting. Flag any heavy tool without a test input now, not in Phase 4.
 
-**Delegate this step when available.** Parameter triage is exhaustive, source-driven, and does not need the planning conversation's context — only the source material. Use the `nextflow-schema` skill with that source material. Produce four artifacts: the triaged parameter list, the drafted `nextflow_schema.json` (first pass), the `nextflow.config` skeleton, **and a test-inputs manifest** listing a minimal representative test input per heavy tool. Copy those artifacts into the repo and into the planning document's relevant sections, then review the uncertainty flags at the top before accepting.
+Draft the schema before any `.nf` code; it is a first pass that later phases extend. Syntax references: [nf-schema specification](https://nextflow-io.github.io/nf-schema/latest/nextflow_schema/nextflow_schema_specification/), [config reference](https://docs.seqera.io/nextflow/config), [strict syntax](https://docs.seqera.io/nextflow/strict-syntax), [nf-core parameter conventions](https://nf-co.re/docs/guidelines/pipelines/requirements/parameters), [nf-core pipeline template](https://github.com/nf-core/tools/tree/master/nf_core/pipeline-template).
 
-The test-inputs manifest is the spec that `create-container` subagents will consume in Phase 4 — every heavy tool needs a row. If the triage subagent could not locate a test input for some tool, flag it now; do not leave it for Phase 4 to discover mid-run.
-
-### `nextflow_schema.json` is the top-level source of truth
-
-All surfaced parameters — including the ones that feed into `ext.args` — go in **`nextflow_schema.json`** in the user's pipeline. This is the canonical declaration of the pipeline's parameter contract: types, defaults, descriptions, allowed values, required fields, grouping for docs and launch UIs. `nextflow.config` just mirrors the defaults for runtime; the schema owns the contract.
-
-Draft `nextflow_schema.json` *before* writing any `.nf` code — but understand this as a **first pass**. Later phases will add `enum` values (once alternative tools are enumerated in Phase 3) and occasionally new tool-argument parameters (revealed during module search). The schema is a living artifact across phases; the Phase 1 draft is the skeleton, not the finished version. The act of writing types, enums, and descriptions forces decisions you'd otherwise punt on, and produces documentation for free.
-
-When unsure about schema syntax, params patterns, or how the schema drives validation and launch UIs, read:
-
-- nf-schema plugin and schema specification: https://nextflow-io.github.io/nf-schema/latest/nextflow_schema/nextflow_schema_specification/
-- Main config reference: https://docs.seqera.io/nextflow/config
-- Strict-syntax rules for `params`: https://docs.seqera.io/nextflow/strict-syntax
-- nf-core parameter conventions (names, defaults, `--input`/`--outdir`/`--genome`): https://nf-co.re/docs/guidelines/pipelines/requirements/parameters
-- nf-core pipeline template (reference layout including a real `nextflow_schema.json`): https://github.com/nf-core/tools/tree/master/nf_core/pipeline-template
-
-#### Minimal `nextflow_schema.json` shape at the planning stage
+Minimal planning-stage schema (one group per user intent; add `reference_data` etc. the same way):
 
 ```json
 {
@@ -174,106 +117,51 @@ When unsure about schema syntax, params patterns, or how the schema drives valid
       "type": "object",
       "required": ["input", "outdir"],
       "properties": {
-        "input": {
-          "type": "string",
-          "format": "file-path",
-          "pattern": "^\\S+\\.csv$",
-          "description": "Path to the samplesheet CSV describing the samples to process."
-        },
-        "outdir": {
-          "type": "string",
-          "format": "directory-path",
-          "description": "The output directory where results will be published."
-        }
-      }
-    },
-    "pipeline_knobs": {
-      "title": "Pipeline-specific options",
-      "type": "object",
-      "properties": {
-        "model_name": {
-          "type": "string",
-          "default": "boltz",
-          "enum": ["boltz", "openfold3"],
-          "description": "Folding model to use for structure prediction."
-        },
-        "min_sequence_length": {
-          "type": "integer",
-          "default": 30,
-          "minimum": 1,
-          "description": "Sequences shorter than this are filtered out before folding."
-        }
+        "input": { "type": "string", "format": "file-path", "pattern": "^\\S+\\.csv$",
+                   "description": "Samplesheet CSV describing the samples to process." },
+        "outdir": { "type": "string", "format": "directory-path",
+                    "description": "Directory where results are published." }
       }
     },
     "tool_arguments": {
-      "title": "Important tool arguments (surfaced from defaults)",
+      "title": "Important tool arguments",
       "type": "object",
       "properties": {
-        "msa_kmer_size": {
-          "type": "integer",
-          "default": 15,
-          "description": "K-mer size passed to the MSA search tool. Exposed because the original method varies this per organism."
-        },
-        "folding_recycles": {
-          "type": "integer",
-          "default": 3,
-          "minimum": 1,
-          "description": "Number of recycling iterations for the folding model."
-        }
-      }
-    },
-    "reference_data": {
-      "title": "Reference data",
-      "type": "object",
-      "properties": {
-        "reference_genome": { "type": "string", "format": "file-path" },
-        "blastdb":          { "type": "string", "format": "directory-path" }
+        "model_name": { "type": "string", "default": "boltz", "enum": ["boltz", "openfold3"],
+                        "description": "Folding model for structure prediction." },
+        "msa_kmer_size": { "type": "integer", "default": 15,
+                           "description": "K-mer size for the MSA search; the method varies it per organism." }
       }
     }
   },
   "allOf": [
     { "$ref": "#/$defs/input_output_options" },
-    { "$ref": "#/$defs/pipeline_knobs" },
-    { "$ref": "#/$defs/tool_arguments" },
-    { "$ref": "#/$defs/reference_data" }
+    { "$ref": "#/$defs/tool_arguments" }
   ]
 }
 ```
 
-#### The companion `nextflow.config`
-
-`nextflow.config` mirrors the schema defaults in its `params {}` block, declares profiles, and wires the surfaced tool parameters into `ext.args` so modules stay parameter-free:
+`nextflow.config` mirrors the defaults and declares profiles; `modules.config` feeds surfaced values to modules through `ext.args`:
 
 ```groovy
 // nextflow.config
-plugins {
-    id 'nf-schema'
-}
+plugins { id 'nf-schema' }
 
 params {
     // mirrors nextflow_schema.json defaults — keep in sync
-    input                = null
-    outdir               = null
-    model_name           = 'boltz'
-    min_sequence_length  = 30
-    msa_kmer_size        = 15
-    folding_recycles     = 3
-    reference_genome     = null
-    blastdb              = null
+    input         = null
+    outdir        = null
+    model_name    = 'boltz'
+    msa_kmer_size = 15
 }
 
 profiles {
-    test {
-        // Supply input and output values from the user-selected test configuration.
-    }
+    test        { /* user-selected test inputs and outdir */ }
     docker      { docker.enabled      = true }
     singularity { singularity.enabled = true }
 }
-
-// Include the user's module configuration using its actual project reference.
+// Include the project's modules.config using its actual reference.
 ```
-
-And `modules.config` plumbs surfaced parameters into module invocations — the module itself does not read `params`:
 
 ```groovy
 // modules.config
@@ -281,167 +169,108 @@ process {
     withName: 'RUN_MSA' {
         ext.args = { "--kmer-size ${params.msa_kmer_size}" }
     }
-    withName: 'FOLDING_MODEL_INFERENCE' {
-        ext.args = { "--recycles ${params.folding_recycles}" }
-    }
 }
 ```
 
-Rules of thumb for this first draft:
+Rules for the draft:
 
-- **`nextflow_schema.json` is the source of truth.** Every surfaced parameter lives there with a type, a default, and a description. `nextflow.config` mirrors the defaults; `modules.config` consumes them via `ext.args`.
-- **Important tool flags are surfaced, not hidden.** If a value is discussed in the paper/README or if changing it measurably affects output, it is a top-level parameter — even though it ultimately flows through `ext.args`.
-- **Defaults or `null` for every field.** Use `null` (and list in `required`) for inputs the pipeline cannot run without, so validation fails loudly at launch.
-- **Pipeline-meaningful names** — `protein_sequence_to_be_folded`, not `fasta` (see `nf-pipeline-design` on naming). Align with nf-core conventions where they exist: `--input`, `--outdir`, `--genome`.
-- **Group parameters in `$defs`** by user intent (I/O, pipeline logic, tool arguments, reference data). This grouping becomes the structure of the launch form and the docs.
-- **Modules never read `params`.** Surfaced tool parameters reach modules only via `ext.args` configured in `modules.config`, as shown above.
+- Every surfaced parameter has a type, default and description in the schema. Use `null` plus `required` for inputs the pipeline cannot run without, so validation fails at launch.
+- Use pipeline-meaningful names (`protein_sequence_to_be_folded`, not `fasta`) and nf-core conventions where they exist (`--input`, `--outdir`, `--genome`).
+- Group parameters in `$defs` by user intent; the grouping shapes the launch form and docs.
+- Modules never read `params`; values reach them only via `ext.args` in `modules.config`.
 
 ### Critique the map
 
-Once the data flow is drafted, **stop and critique it** — ideally out loud with the user. Ask:
+Stop and critique the map, ideally with the user:
 
-- Is any step doing more than one thing? Can it be split?
-- Are there steps that only exist because the original script was linear, but could run in parallel in a real pipeline?
-- Are there steps that could be collapsed into a single module because they are trivially small and only make sense together?
-- Is the samplesheet really the right unit of parallelism, or should fan-out happen at a different level?
+- Does any step do more than one thing? Split it.
+- Do steps exist only because the original was linear, but could run in parallel?
+- Are trivially small steps that only make sense together better collapsed?
+- Is the sample the right unit of parallelism, or should fan-out happen elsewhere?
 
-This is the most important step. A wrong map here will produce a pipeline that costs more to refactor later than it cost to write the first time.
+A wrong map costs more to refactor than the first version cost to write.
 
 ## Phase 2 — Design channels and metadata
 
-Only once the data flow map is accepted should you start thinking in terms of channels. Write the channel design into the planning document's "Channels" section as you go — it is what Phase 3 reads when scoping subworkflows, and what Phase 5 reads when writing the actual `.map { }` / `.join(...)` calls.
+Once the map is accepted, write the channel design into the planning document (Phase 3 scopes from it; Phase 5 writes the `.map`/`.join` calls from it). Without writing subworkflows, outline:
 
-Without writing any subworkflow yet, outline:
+- Each channel's **shape** (`tuple val(meta), path(x)`, `path(x)`, `val(x)`).
+- Which channels **merge** (`join`, `combine`, `mix`) and on what key.
+- Which steps run **per sample** (fan-out) vs. **across samples** (fan-in, e.g. a joint report).
+- Where metadata is attached, augmented or consumed.
 
-- Which channels are needed? What is the **shape** of each (`tuple val(meta), path(x)`, `path(x)`, `val(x)`)?
-- Which channels need to **merge** (`join`, `combine`, `mix`)? On what key?
-- Which steps run **per sample** (fan-out) vs. **across all samples** (fan-in, e.g. a joint report)?
-- Where does metadata get attached, augmented, or consumed?
-
-Draw this. A short ASCII diagram or bullet list of channel transitions is enough — the goal is that someone reading your plan can predict what `.map { ... }` / `.join(...)` calls will appear in the subworkflows.
+A short ASCII diagram or bullet list of transitions is enough.
 
 ### The cost-of-a-process rule
 
-Submitting a Nextflow process has a real cost: scheduling overhead, possible queue wait, container pull, staging. For tiny read/write operations — reading a header, renaming a file, reshaping a CSV, merging metadata — a spawned task is almost always the wrong choice. Use this priority order:
+Each task carries scheduling, queue, container-pull and staging overhead. For tiny operations (reading a header, renaming, reshaping a CSV, merging metadata) use, in order of preference:
 
-1. **A Nextflow operator** (`map`, `filter`, `join`, `branch`, `combine`, `collect`, `flatMap`, `groupTuple`, …). First choice. No task submitted, runs in the head job.
-2. **A Groovy function** at the subworkflow level. Use when one operator isn't quite enough but the logic is still cheap and deterministic.
-3. **A single module that processes many files at once**, with fan-in at the input and fan-out at the output. Use when the operation is too awkward for operators/Groovy but amortizes across inputs.
-4. **A module that processes each file individually.** Last resort for cheap ops — reserve this pattern for the expensive, genuinely-parallelizable work it was designed for.
+1. A Nextflow **operator** (`map`, `filter`, `join`, `branch`, `combine`, `collect`, `flatMap`, `groupTuple`, …).
+2. A **Groovy function** at the subworkflow level.
+3. **One module processing many files** (fan-in input, fan-out output).
+4. A **per-file module** — last resort for cheap operations.
 
-The inverse rule matters too: for **large** operations (alignment, folding, variant calling, training loops — the actual bioinformatics workload), parallelize aggressively using channel operations and per-sample modules. Those are the jobs Nextflow exists to schedule. Do not batch them manually into a single monster task to "keep things simple."
+Conversely, parallelize **large** work (alignment, folding, variant calling, training) aggressively with per-sample modules; never batch it into one monster task.
 
 ## Phase 3 — Scope the subworkflows
 
-With channel shapes pinned down, sketch the subworkflows. At this stage you are still not writing `.nf` code — you are deciding the *boundary* of each subworkflow.
+Decide each subworkflow's boundary, still without `.nf` code. Each subworkflow:
 
-Each subworkflow should:
-
-- Express **one analysis step** (e.g. "run the MSA", "call variants", "build the report"), not a vague bucket.
-- Execute **a single module per execution path**, even if multiple modules are interchangeable (choose between them with workflow-level `if/else`, as `nf-pipeline-design` describes).
-- Be designed in clear **sections**: channel reshaping → module call → optional output reshaping. Readability matters.
-- **Harmonize inputs** — much of the value of a subworkflow is turning whatever upstream shape you got into exactly what the underlying tool needs, so the module stays boring.
+- Expresses **one analysis step** ("run the MSA", "call variants"), not a bucket.
+- Executes **one module per execution path**, choosing between interchangeable modules with workflow-level `if/else` (see `nf-pipeline-design`).
+- Is laid out as channel reshaping → module call → optional output reshaping.
+- **Harmonizes inputs** into exactly what the tool needs, so the module stays boring.
 
 ### Select tools without expanding scope
 
-Use the tool requested by the user or required to preserve the source analysis. If none is specified, recommend one suitable default and resolve material license, compute or output-contract constraints before implementation.
+Use the tool the user requested or the source analysis requires. If none is specified, recommend one default and resolve license, compute and output-contract constraints first. Use `find-alternative-tools` only when the user asks for a comparison or the selected tool is blocked; research yields candidates, not authorization to implement them.
 
-Use `find-alternative-tools` only when the user requests a comparison or the selected tool is blocked. Research produces candidates; it does not authorize implementing them.
-
-Add multiple tool branches only when the user explicitly requests or approves them. For approved branches:
-
-1. Add only implemented choices to the schema's `enum`, keeping config defaults aligned.
-2. Put tool selection in the subworkflow and reject unsupported choices explicitly.
-3. Normalize inputs and outputs around the selected modules.
-4. Verify every implemented branch's command, container and representative outputs.
-
-Record the selected tool and rationale. A single-tool pipeline does not need an alternative-tool parameter or exhaustive rejected-tool inventory.
+Add multiple tool branches only when the user requests or approves them. Then: put only implemented choices in the schema `enum` (config default aligned); select the tool in the subworkflow and reject unsupported choices explicitly; normalize inputs and outputs around the modules; verify each branch's command, container and outputs. Record the selected tool and rationale; a single-tool pipeline needs no alternative-tool parameter.
 
 ### Search for existing modules before writing one
 
-For each selected tool, search for existing implementations in this priority order. This is not optional: reinventing an nf-core module costs days and produces worse code.
+For each selected tool, search in priority order:
 
-1. **nf-core modules.** Search https://nf-co.re/modules and the `nf-core/modules` GitHub repo. If a module exists, use it (or vendor it). If one exists but doesn't quite fit, prefer extending it over writing a new one.
-2. **The inputted source.** Check the scripts, notebooks, or repository you were given — is there already a containerized version, a Dockerfile, a conda env? Reuse it.
-3. **Online: papers, preprints, GitHub, biorxiv, arxiv.** Look for community implementations, reference pipelines, or tool authors' recommended invocations. A five-minute search often finds a canonical invocation that saves hours of trial and error.
+1. **Nextflow Registry / nf-core modules** (https://nf-co.re/modules, `nf-core/modules`). Reuse or vendor; extend a near-fit rather than writing a new one.
+2. **The source material** — an existing Dockerfile, conda env or containerized version.
+3. **Online** — papers, preprints, GitHub, tool authors' recommended invocations.
 
-**Delegate this search when available.** For each tool selected, use the `search-existing-modules` skill with the tool name, the path to the pipeline's source material, and — if the prior enumerate step flagged one — the nf-core module hint. The hint enables a quick verification instead of re-running the full priority-order search. These tasks can run in parallel with one subagent per tool. Each search produces a verdict (reuse / vendor / write new) plus the structured metadata needed by the next phase. Paste the verdicts into the planning document's "Module sourcing" section.
-
-If a verdict reveals tool-argument parameters that were not captured in Phase 1's schema draft (e.g. the canonical invocation uses a `--kmer-size` flag that the source material omitted), add them to `nextflow_schema.json` now — this is the second expected schema augmentation. Keep `nextflow.config` in sync.
+**Delegate when available:** one `search-existing-modules` subagent per tool, in parallel, given the tool name, source path and any nf-core module hint. Each returns a verdict (reuse / vendor / write new) plus metadata for Phase 4; paste verdicts into "Module sourcing". If a verdict reveals tool arguments missing from the Phase 1 schema (e.g. a canonical `--kmer-size`), add them to `nextflow_schema.json` and `nextflow.config` now.
 
 ## Phase 4 — Build and test the container before writing module code
 
-Before writing a single line of module code, **build the container and run the tool inside it end-to-end on a representative input.** Use [Wave](https://docs.seqera.io/wave) to build from a conda env or Dockerfile.
+Most "Nextflow bugs" in ports are environment bugs (missing dependency, wrong version, missing reference data, different glibc). Catch them at the shell first:
 
-The loop looks like:
+1. Declare the environment (conda YAML, Dockerfile or image reference).
+2. Build with [Wave](https://docs.seqera.io/wave).
+3. Run the exact command planned for the module's `script:` block inside the container on a small real input.
+4. Iterate until outputs, exit code and `stderr` are clean, with no silent empty files.
 
-1. Declare the software environment (conda YAML, Dockerfile, or image reference).
-2. Build with Wave.
-3. Shell into the container (or run it interactively) and execute the exact command line you plan to put in the module's `script:` block, on a small but real input.
-4. Iterate until the command works cleanly — correct outputs, correct exit code, no `stderr` surprises, no silent empty files.
+The module then becomes a thin wrapper around a command known to work.
 
-Only then translate that working command into a Nextflow module. This flips the usual debugging loop: instead of discovering tool-level problems through the Nextflow harness (slow, noisy, hard to iterate on), you catch them at the shell level first. The module becomes a thin, predictable wrapper around a command you already know works.
-
-Why this ordering matters: most "Nextflow bugs" when porting existing work are not Nextflow bugs at all — they're environment bugs (missing dependency, wrong version, missing reference data, different glibc) that happened to surface inside a process. Separating the two is the single biggest time-saver in the build loop.
-
-**Delegate per-tool container builds when available.** For each tool that came back as "vendor" or "write new" from the module search, use the `create-container` skill with:
-
-- The tool name and target version.
-- The target command line (from the `CANONICAL CLI` field of the search-existing-modules verdict).
-- The test-input row for that tool from the planning document's "Test inputs" section (produced by `nextflow-schema` in Phase 1). Include path, format, size, and expected output shape.
-- Any constraints the main conversation has committed to (executor, GPU, container registry).
-
-Run these **in parallel** — one per tool — since each is fully independent. Each subagent returns a verified image reference and the exact working command, which you paste into the planning document's "Container verification" section ready for the module-writing step.
-
-For tools that came back as "reuse nf-core module", skip the container step — nf-core modules come with their containers already pinned. Only re-verify if the module is old enough that you suspect the image tag has rotted.
+**Delegate when available:** for each tool with a "vendor" or "write new" verdict, run one `create-container` subagent in parallel with the tool name and version, the target command (the verdict's `CANONICAL CLI`), that tool's test-input row (path, format, size, expected output shape) and committed constraints (executor, GPU, registry). Paste the verified image reference and working command into "Container verification". Skip tools reusing an nf-core module (containers already pinned) unless the image tag may have rotted.
 
 ## Phase 5 — Write the code
 
-At this point, hand off to `nf-pipeline-design`. You have:
-
-- A data flow map.
-- A channel-shape plan.
-- A subworkflow scoping document with chosen tools.
-- Working containers for each heavy step.
-
-Writing the actual `main.nf`, subworkflows, and modules should now be a mechanical translation of the plan into Nextflow code that obeys the rules in `nf-pipeline-design`. If it isn't mechanical — if you find yourself making new design decisions in the middle of writing a subworkflow — stop, go back to the relevant planning phase, and update the plan first.
+With the map, channel plan, subworkflow scoping and verified containers, writing `main.nf`, subworkflows and modules under `nf-pipeline-design` rules should be mechanical. If you find yourself making new design decisions mid-subworkflow, stop and update the plan first.
 
 ## Checklist before writing any `.nf` file
 
-- [ ] the planning document exists and has sections filled for: data flow map, samplesheet design, channels, selected tools (alternatives only if requested), module sourcing, test inputs, container verification
-- [ ] Data flow map has been critiqued, not just drafted
-- [ ] "Sample" is defined and the sample-sheet schema is drafted
-- [ ] `nextflow_schema.json` is available with defaults and descriptions; any tool-choice `enum` lists only approved implemented branches
-- [ ] `nextflow.config` mirrors the schema defaults and declares profiles
-- [ ] `modules.config` plumbs surfaced parameters into `ext.args` per module
-- [ ] Channel shapes are listed for every major transition in the planning document
-- [ ] Cheap operations are assigned to operators/Groovy; expensive ones to modules
-- [ ] Each subworkflow has a one-sentence rationale and a named underlying tool (or set of alternative tools with branching)
-- [ ] The selected tools match the requested analysis; any additional implemented branches were explicitly requested or approved
-- [ ] Existing-module search has been done for every chosen tool, using `search-existing-modules`, with verdicts in the planning document
-- [ ] Test inputs exist at the user's selected test data (or are specified to be derived) for every heavy tool
-- [ ] Containers are built and tool commands verified, delegated to `create-container` subagents where possible, with verified image references in the planning document
-- [ ] `nf-pipeline-design` has been re-read for the code-level rules
+- [ ] Planning document has every section filled (alternatives only if requested)
+- [ ] Data flow map critiqued, not just drafted
+- [ ] "Sample" defined; sample-sheet schema drafted
+- [ ] `nextflow_schema.json` has defaults and descriptions; tool-choice `enum` lists only approved implemented branches
+- [ ] `nextflow.config` mirrors schema defaults and declares profiles; `modules.config` plumbs `ext.args`
+- [ ] Channel shapes listed for every major transition
+- [ ] Cheap operations assigned to operators/Groovy, expensive ones to modules
+- [ ] Each subworkflow has a one-sentence rationale and a named tool (or approved branches)
+- [ ] Module-search verdicts recorded for every tool
+- [ ] Test inputs exist (or are specified) for every heavy tool
+- [ ] Containers built and commands verified, with image references recorded
+- [ ] `nf-pipeline-design` re-read
 
 ## Checklist before declaring the pipeline ready
 
-- [ ] The pipeline has run end-to-end with representative data
+- [ ] End-to-end run with representative data, outputs compared against the source baseline
 - [ ] Primary report files exist in the published output tree
-- [ ] `tower.yml` patterns match the user's actual published reports
-- [ ] After a Platform launch, the workflow Reports tab lists the expected entries
-
-## Registry composition playbook
-
-When composing multiple Nextflow Registry modules, use the registry path instead of the source-material planning phases. Read [registry composition](references/create-workflow/README.md) before proceeding.
-
-## Python conversion playbook
-
-When converting a standalone Python script or Python analysis into Nextflow, preserve its algorithm and dependency contract. Read [Python conversion](references/convert-python-script/README.md) before proceeding.
-
-## R conversion playbook
-
-When converting R source into Nextflow, preserve statistical semantics, dependencies and meaningful task boundaries. Read [R conversion](references/convert-r-script/README.md) before proceeding.
-
-## Notebook conversion playbook
-
-When converting a Jupyter notebook, inventory cell dependencies and hidden state before extracting executable steps. Read [notebook conversion](references/convert-jupyter-notebook/README.md) before proceeding.
+- [ ] `tower.yml` patterns match the actual published reports; after a Platform launch, the Reports tab lists the expected entries

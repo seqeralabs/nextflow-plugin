@@ -8,281 +8,92 @@ hide:
 
 # Migration guide
 
-!!! warning
+Historical guide for migrating from [nf-validation](https://github.com/nextflow-io/nf-validation) to nf-schema. Upstream: <https://nextflow-io.github.io/nf-schema/latest/migration_guide/>; full [changelog](https://github.com/nextflow-io/nf-schema/blob/master/CHANGELOG.md). The original guide warned that nf-core tooling (lint, schema builder) did not yet support nf-schema ([nf-core/tools#2932](https://github.com/nf-core/tools/issues/2932)); check current compatibility instead of assuming it.
 
-    `nf-schema` currently is not supported by the nf-core tooling. Using this plugin will break the linting and schema builder. See these issues for the progress on the nf-core migration to nf-schema:
+## Breaking changes
 
-    1. [https://github.com/nf-core/tools/issues/2932](https://github.com/nf-core/tools/issues/2932)
-    2. [https://github.com/nf-core/tools/issues/2784](https://github.com/nf-core/tools/issues/2784)
-    3. [https://github.com/nf-core/tools/issues/2429](https://github.com/nf-core/tools/issues/2429)
+1. JSON Schema draft `draft-07` → `2020-12` ([2020-12](https://json-schema.org/draft/2020-12/release-notes) and [2019-09](https://json-schema.org/draft/2019-09/release-notes) release notes); `definitions` → `$defs`.
+2. The `fromSamplesheet` channel factory became the `samplesheetToList` function.
+3. The `unique` keyword was removed; use `uniqueItems` or `uniqueEntries`.
+4. `dependentRequired` now follows standard JSON Schema.
+5. Configuration parameters became `validation.*` config options.
+6. Help messages are generated automatically instead of via `paramsHelp()` (v2.1.0).
 
-This guide is intended to help you migrate your pipeline from [nf-validation](https://github.com/nextflow-io/nf-validation) to nf-schema.
+Apply these only to the supplied source and schema files, including every additional samplesheet schema. Draft and `$defs` replacement does not migrate special keywords; update those by hand as below.
 
-## Major changes in the plugin
-
-Following list shows the major breaking changes introduced in nf-schema:
-
-1. The JSON schema draft has been updated from `draft-07` to `draft-2020-12`. See [JSON Schema draft 2020-12 release notes](https://json-schema.org/draft/2020-12/release-notes) and [JSON schema draft 2019-09 release notes](https://json-schema.org/draft/2019-09/release-notes) for more information.
-2. The `fromSamplesheet` channel factory has been converted to a function called `samplesheetToList`. See updating `fromSamplesheet` for more information.
-3. The `unique` keyword for samplesheet schemas has been removed. Please use [`uniqueItems`](https://json-schema.org/understanding-json-schema/reference/array#uniqueItems) or `uniqueEntries` now instead.
-4. The `dependentRequired` keyword now works as it's supposed to work in JSON schema. See [`dependentRequired`](https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired) for more information.
-5. All configuration parameters have been converted to Nextflow configuration options. See Updating configuration for more information.
-6. Help messages are now created automatically instead of using the `paramsHelp()` function. (v2.1.0 feature)
-
-A full list of changes can be found in the [changelog](https://github.com/nextflow-io/nf-schema/blob/master/CHANGELOG.md).
-
-## Updating your pipeline
-
-Updating your pipeline can be done in a couple simple steps.
-
-### Updating the name and version of the plugin
-
-The name and the version of the plugin should be updated from `nf-validation` to any version of `nf-schema@2.x.x`:
-
-=== "nf-validation"
-
-    ```groovy
-    plugins {
-        id 'nf-validation@1.1.3'
-    }
-    ```
-
-=== "nf-schema"
-
-    ```groovy
-    plugins {
-        id 'nf-schema@2.x.x'
-    }
-    ```
-
-Update all affected imports from nf-validation to nf-schema in the supplied source files.
-
-Update only the affected user-provided source or schema files.
-
-### Updating the JSON schema files
-
-Update the supplied nextflow_schema.json and any additional schemas to the new draft and keyword notation.
-
-Update only the affected user-provided source or schema files.
-
-This will replace the old schema draft specification (`draft-07`) by the new one (`2020-12`), and the old keyword `definitions` by the new notation `$defs`.
-
-!!! note
-
-    Apply the same schema-draft and keyword changes to every supplied JSON schema.
-    update each additional samplesheet schema supplied by the user
-
-!!! warning
-
-    This will not update changes to special fields in the schema, see the guide for special JSON schema keywords on how to update these
-
-### Update the samplesheet conversion
-
-The `.fromSamplesheet` channel factory should be converted to the `samplesheetToList` function. Following tabs shows how to use the function to get the same effect as the channel factory:
-
-=== "nf-validation"
-
-    ```groovy
-    include { fromSamplesheet } from 'plugin/nf-validation'
-    Channel.fromSamplesheet("input")
-    ```
-
-=== "nf-schema"
-
-    ```groovy
-    include { samplesheetToList } from 'plugin/nf-schema'
-    Channel.fromList(samplesheetToList(params.input, userProvidedSchema))
-    ```
-
-!!! note
-
-    This change was necessary to make it possible for pipelines to be used as pluggable workflows. This also enables the validation and conversion of files generated by the pipeline.
-
-### Updating configuration
-
-The configuration parameters have been converted to a Nextflow configuration option. You can now access these options using the `validation` config scope:
+## Plugin and imports
 
 ```groovy
-validation.<option> = <value>
+// before
+plugins { id 'nf-validation@1.1.3' }
+include { fromSamplesheet } from 'plugin/nf-validation'
+Channel.fromSamplesheet("input")
+
+// after
+plugins { id 'nf-schema@2.x.x' }
+include { samplesheetToList } from 'plugin/nf-schema'
+Channel.fromList(samplesheetToList(params.input, userProvidedSchema))
 ```
 
-OR
+The function form lets pipelines be used as pluggable workflows and validate files generated by the pipeline.
 
-```groovy
-validation {
-    <option1> = <value1>
-    <option2> = <value2>
+## Configuration
+
+| Old parameter | New config option |
+|---|---|
+| `params.validationMonochromeLogs = <boolean>` | `validation.monochromeLogs = <boolean>` |
+| `params.validationLenientMode = <boolean>` | `validation.lenientMode = <boolean>` |
+| `params.validationFailUnrecognisedParams = <boolean>` | `validation.failUnrecognisedParams = <boolean>` |
+| `params.validationShowHiddenParams = <boolean>` | `validation.showHiddenParams = <boolean>` |
+| `params.validationIgnoreParams = <string>` | `validation.defaultIgnoreParams = <list>` and `validation.ignoreParams = <list>` |
+
+`defaultIgnoreParams` is for pipeline developers (always ignored); `ignoreParams` is for pipeline users.
+
+## `unique`
+
+`"unique": true` on a property becomes array-level `uniqueItems`; `"unique": ["sample"]` becomes array-level `uniqueEntries`. Remove `unique` from the property:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": { "sample": { "type": "string" } }
+  },
+  "uniqueEntries": ["sample"]
 }
 ```
 
-See this table for an overview of what the new configuration options are for the old parameters:
+Use `"uniqueItems": true` in the same place for whole-object uniqueness.
 
-| Old parameter                                         | New config option(s)                                                             |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `params.validationMonochromeLogs = <boolean>`         | `validation.monochromeLogs = <boolean>`                                          |
-| `params.validationLenientMode = <boolean>`            | `validation.lenientMode = <boolean>`                                             |
-| `params.validationFailUnrecognisedParams = <boolean>` | `validation.failUnrecognisedParams = <boolean>`                                  |
-| `params.validationShowHiddenParams = <boolean>`       | `validation.showHiddenParams = <boolean>`                                        |
-| `params.validationIgnoreParams = <string>`            | `validation.defaultIgnoreParams = <list>` and `validation.ignoreParams = <list>` |
+## `dependentRequired`
 
-!!! note
+Move it from the dependent property (old: `"fastq_2": {..., "dependentRequired": ["fastq_1"]}`) to the object holding both properties:
 
-    `defaultIgnoreParams` is meant to be used by pipeline developers to set the parameters which should always be ignored. `ignoreParams` is meant for the pipeline user to ignore certain parameters.
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "fastq_1": { "type": "string", "format": "file-path" },
+    "fastq_2": { "type": "string", "format": "file-path" }
+  },
+  "dependentRequired": { "fastq_2": ["fastq_1"] }
+}
+```
 
-## Updating special keywords in JSON schemas
+## Help message (v2.1.0)
 
-If you are using any special features in your schemas, you will need to update your schemas manually. Please refer to the [JSON Schema draft 2020-12 release notes](https://json-schema.org/draft/2020-12/release-notes) and [JSON schema draft 2019-09 release notes](https://json-schema.org/draft/2019-09/release-notes) for more information.
+Replace manual `if (params.help) { log.info paramsHelp("..."); exit 0 }` in `main.nf` with config; `--help` / `--helpFull` then print help and stop:
 
-However here are some guides to the more common migration patterns:
-
-### Updating `unique` keyword
-
-When you use `unique` in your schemas, you should update it to use `uniqueItems` or `uniqueEntries` instead.
-
-If you used the `unique:true` field, you should update it to use `uniqueItems` like this:
-
-=== "nf-validation"
-
-    ```json hl_lines="9"
-    {
-        "$schema": "http://json-schema.org/draft-07/schema",
-        "type": "array",
-        "items": {
-            "type": "object",
-            "properties": {
-                "sample": {
-                    "type": "string",
-                    "unique": true
-                }
-            }
-        }
+```groovy
+validation {
+    help {
+        enabled = true
+        command = "nextflow run my_pipeline --input input_file.csv"
     }
-    ```
+}
+```
 
-=== "nf-schema"
-
-    ```json hl_lines="12"
-    {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "array",
-        "items": {
-            "type": "object",
-            "properties": {
-                "sample": {
-                    "type": "string"
-                }
-            }
-        },
-        "uniqueItems": true
-    }
-    ```
-
-If you used the `unique: ["field1", "field2"]` field, you should update it to use `uniqueEntries` like this:
-
-=== "nf-validation"
-
-    ```json hl_lines="9"
-    {
-        "$schema": "http://json-schema.org/draft-07/schema",
-        "type": "array",
-        "items": {
-            "type": "object",
-            "properties": {
-                "sample": {
-                    "type": "string",
-                    "unique": ["sample"]
-                }
-            }
-        }
-    }
-    ```
-
-=== "nf-schema"
-
-    ```json hl_lines="12"
-    {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "array",
-        "items": {
-            "type": "object",
-            "properties": {
-                "sample": {
-                    "type": "string"
-                }
-            }
-        },
-        "uniqueEntries": ["sample"]
-    }
-    ```
-
-### Updating `dependentRequired` keyword
-
-When you use `dependentRequired` in your schemas, you should update it like this:
-
-=== "nf-validation"
-
-    ```json hl_lines="12"
-    {
-        "$schema": "http://json-schema.org/draft-07/schema",
-        "type": "object",
-        "properties": {
-            "fastq_1": {
-                "type": "string",
-                "format": "file-path"
-            },
-            "fastq_2": {
-                "type": "string",
-                "format": "file-path",
-                "dependentRequired": ["fastq_1"]
-            }
-        }
-    }
-    ```
-
-=== "nf-schema"
-
-    ```json hl_lines="14 15 16"
-    {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-            "fastq_1": {
-                "type": "string",
-                "format": "file-path"
-            },
-            "fastq_2": {
-                "type": "string",
-                "format": "file-path"
-            }
-        },
-        "dependentRequired": {
-            "fastq_2": ["fastq_1"]
-        }
-    }
-    ```
-
-### Updating the help message
-
-!!! example "v2.1.0 feature"
-
-The creation of the help message now needs to be enabled in the configuration file. Using `--help` or `--helpFull` will automatically print the help message and stop the pipeline execution. `paramsHelp()` is still available in `nf-schema` and can still be used like before. This could be helpful to print the help message in specific cases. Mind that this function now automatically emits a deprecation warning. This warning can be disabled using the `hideWarning:true` option of the function.
-
-=== "nf-validation"
-
-    ```groovy title="main.nf"
-    if (params.help) {
-        log.info paramsHelp("nextflow run my_pipeline --input input_file.csv")
-        exit 0
-    }
-    ```
-
-=== "nf-schema"
-
-    ```groovy title="nextflow.config"
-    validation {
-        help {
-            enabled = true
-            command = "nextflow run my_pipeline --input input_file.csv"
-        }
-    }
-    ```
+`paramsHelp()` still works but emits a deprecation warning (silence with `hideWarning:true`).

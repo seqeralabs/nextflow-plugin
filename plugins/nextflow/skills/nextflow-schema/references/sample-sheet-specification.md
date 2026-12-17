@@ -31,10 +31,7 @@ Sample sheets are typically CSV/TSV files parsed as arrays of objects. The schem
 
 ## Common Keys
 
-Most keys are identical to the Nextflow schema specification:
-`type`, `pattern`, `format`, `errorMessage`, `exists`, `enum`, `default`, `deprecated`
-
-See the Nextflow schema specification reference for details.
+`type`, `pattern`, `format`, `errorMessage`, `exists`, `enum`, `default`, `deprecated` work as in the [Nextflow schema specification](schema-specification.md). Use array-level `uniqueItems` / `uniqueEntries` for uniqueness.
 
 ## Sample Sheet-Specific Keys
 
@@ -56,6 +53,8 @@ Marks a field as a meta value for channel generation. Should contain the meta fi
 This converts the field value to a meta map entry: `[[id:value]...]`
 
 ## Example: RNA-seq Samplesheet
+
+For input files, also add `"exists": true` to check the path.
 
 ```json
 {
@@ -93,45 +92,6 @@ This converts the field value to a meta map entry: `[[id:value]...]`
       }
     },
     "required": ["sample", "fastq_1", "strandedness"]
-  }
-}
-```
-
-## Example: Feature-Complete Test Schema
-
-```json
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/nextflow-io/nf-schema/master/src/testResources/schema_input.json",
-  "description": "Schema for sample sheet",
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "sample": {
-        "type": "string",
-        "pattern": "^\\S+$",
-        "errorMessage": "Sample name cannot contain spaces",
-        "meta": ["id"]
-      },
-      "fastq_1": {
-        "type": "string",
-        "format": "file-path",
-        "exists": true,
-        "pattern": "^\\S+\\.f(ast)?q\\.gz$"
-      },
-      "fastq_2": {
-        "type": "string",
-        "format": "file-path",
-        "exists": true,
-        "pattern": "^\\S+\\.f(ast)?q\\.gz$"
-      },
-      "strandedness": {
-        "type": "string",
-        "enum": ["forward", "reverse", "unstranded"]
-      }
-    },
-    "required": ["sample", "fastq_1"]
   }
 }
 ```
